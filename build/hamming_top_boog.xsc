@@ -1,0 +1,210 @@
+N:a2_x2_sig:-1:440 ps
+N:aux4:-1:485 ps
+N:aux5:-1:1063 ps
+N:aux6:-1:557 ps
+N:code 0:-1:1038 ps
+N:code 1:-1:1110 ps
+N:code 2:-1:0 ps
+N:code 3:-1:1035 ps
+N:code 4:-1:0 ps
+N:code 5:-1:0 ps
+N:code 6:-1:0 ps
+N:code 7:-1:1844 ps
+N:din 0:-1:0 ps
+N:din 1:-1:0 ps
+N:din 2:-1:0 ps
+N:din 3:-1:0 ps
+N:dout 0:-1:2800 ps
+N:dout 1:-1:3168 ps
+N:dout 2:-1:2909 ps
+N:dout 3:-1:1044 ps
+N:emask 0:-1:0 ps
+N:emask 1:-1:0 ps
+N:emask 2:-1:0 ps
+N:emask 3:-1:0 ps
+N:emask 4:-1:0 ps
+N:emask 5:-1:0 ps
+N:emask 6:-1:0 ps
+N:emask 7:-1:0 ps
+N:err_double:-1:3354 ps
+N:err_single:-1:3125 ps
+N:na2_x1_sig:-1:2177 ps
+N:no2_x1_2_sig:-1:722 ps
+N:no2_x1_sig:-1:2394 ps
+N:no3_x1_2_sig:-1:418 ps
+N:no3_x1_sig:-1:2746 ps
+N:not_aux0:-1:116 ps
+N:not_par:-1:134 ps
+N:not_s_0:-1:116 ps
+N:not_s_1:-1:136 ps
+N:not_s_2:-1:116 ps
+N:o2_x2_2_sig:-1:2354 ps
+N:o2_x2_3_sig:-1:492 ps
+N:o2_x2_sig:-1:492 ps
+N:p1:-1:1038 ps
+N:p2:-1:1110 ps
+N:p3:-1:1035 ps
+N:par:-1:3125 ps
+N:r_0:-1:1524 ps
+N:r_1:-1:1597 ps
+N:r_2:-1:575 ps
+N:r_3:-1:1521 ps
+N:r_4:-1:572 ps
+N:r_5:-1:642 ps
+N:r_6:-1:709 ps
+N:r_7:-1:2252 ps
+N:rx 0:-1:1524 ps
+N:rx 1:-1:1597 ps
+N:rx 2:-1:575 ps
+N:rx 3:-1:1521 ps
+N:rx 4:-1:572 ps
+N:rx 5:-1:642 ps
+N:rx 6:-1:709 ps
+N:rx 7:-1:2252 ps
+N:s_0:-1:2005 ps
+N:s_1:-1:2464 ps
+N:s_2:-1:2394 ps
+N:syn 0:-1:2005 ps
+N:syn 1:-1:2464 ps
+N:syn 2:-1:2394 ps
+N:xr2_x1_10_sig:-1:1856 ps
+N:xr2_x1_11_sig:-1:1445 ps
+N:xr2_x1_12_sig:-1:1768 ps
+N:xr2_x1_13_sig:-1:892 ps
+N:xr2_x1_14_sig:-1:1370 ps
+N:xr2_x1_15_sig:-1:357 ps
+N:xr2_x1_16_sig:-1:1392 ps
+N:xr2_x1_17_sig:-1:1445 ps
+N:xr2_x1_18_sig:-1:892 ps
+N:xr2_x1_19_sig:-1:357 ps
+N:xr2_x1_2_sig:-1:1856 ps
+N:xr2_x1_3_sig:-1:1932 ps
+N:xr2_x1_4_sig:-1:2587 ps
+N:xr2_x1_5_sig:-1:1044 ps
+N:xr2_x1_6_sig:-1:1398 ps
+N:xr2_x1_7_sig:-1:977 ps
+N:xr2_x1_8_sig:-1:1932 ps
+N:xr2_x1_9_sig:-1:977 ps
+N:xr2_x1_sig:-1:2331 ps
+B:code_7:-1:1844 ps
+B:xr2_x1_17_ins:-1:1445 ps
+B:xr2_x1_18_ins:-1:892 ps
+B:xr2_x1_19_ins:-1:357 ps
+B:xr2_x1_16_ins:-1:1392 ps
+B:code_6:-1:400 ps
+B:code_5:-1:400 ps
+B:code_4:-1:400 ps
+B:code_3:-1:1435 ps
+B:code_2:-1:400 ps
+B:code_1:-1:1510 ps
+B:code_0:-1:1438 ps
+B:rx_7:-1:2652 ps
+B:rx_6:-1:1109 ps
+B:rx_5:-1:1042 ps
+B:rx_4:-1:972 ps
+B:rx_3:-1:1921 ps
+B:rx_2:-1:975 ps
+B:rx_1:-1:1997 ps
+B:rx_0:-1:1924 ps
+B:dout_3:-1:1044 ps
+B:no3_x1_2_ins:-1:418 ps
+B:dout_2:-1:2933 ps
+B:no2_x1_2_ins:-1:722 ps
+B:o2_x2_3_ins:-1:492 ps
+B:o2_x2_2_ins:-1:2354 ps
+B:dout_1:-1:3168 ps
+B:no3_x1_ins:-1:2746 ps
+B:dout_0:-1:2800 ps
+B:no2_x1_ins:-1:2394 ps
+B:o2_x2_ins:-1:492 ps
+B:na2_x1_ins:-1:2177 ps
+B:err_single_ins:-1:3525 ps
+B:err_double_ins:32:703 ps
+B:a2_x2_ins:-1:440 ps
+B:syn_2:-1:2794 ps
+B:syn_1:-1:2864 ps
+B:syn_0:-1:2405 ps
+B:p1_ins:-1:820 ps
+B:p2_ins:-1:892 ps
+B:p3_ins:32:820 ps
+B:r_7:32:2167 ps
+B:xr2_x1_12_ins:32:1768 ps
+B:xr2_x1_14_ins:32:1370 ps
+B:xr2_x1_15_ins:-1:357 ps
+B:xr2_x1_13_ins:-1:892 ps
+B:xr2_x1_11_ins:-1:1445 ps
+B:r_6:-1:357 ps
+B:r_5:-1:357 ps
+B:r_4:-1:357 ps
+B:r_3:-1:1370 ps
+B:r_2:-1:357 ps
+B:r_1:-1:1445 ps
+B:r_0:-1:1373 ps
+B:s_2:-1:2255 ps
+B:xr2_x1_10_ins:-1:1856 ps
+B:xr2_x1_9_ins:-1:977 ps
+B:s_1:-1:2331 ps
+B:xr2_x1_8_ins:-1:1932 ps
+B:xr2_x1_7_ins:-1:977 ps
+B:s_0:-1:1859 ps
+B:xr2_x1_6_ins:-1:1398 ps
+B:par_ins:32:2985 ps
+B:xr2_x1_4_ins:32:2587 ps
+B:xr2_x1_5_ins:-1:1044 ps
+B:xr2_x1_ins:-1:2331 ps
+B:xr2_x1_3_ins:-1:1932 ps
+B:xr2_x1_2_ins:-1:1856 ps
+B:aux4_ins:32:357 ps
+B:aux5_ins:-1:930 ps
+B:aux6_ins:-1:357 ps
+B:not_s_0:-1:2121 ps
+B:not_s_1:-1:2580 ps
+B:not_s_2:-1:2510 ps
+B:not_par_ins:-1:3241 ps
+B:not_aux0_ins:-1:474 ps
+C:syn 0:-1:2005 ps
+C:syn 1:-1:2464 ps
+C:syn 2:-1:2394 ps
+C:err_double:32:3354 ps
+C:err_single:-1:3125 ps
+C:dout 0:-1:2800 ps
+C:dout 1:-1:3168 ps
+C:dout 2:-1:2909 ps
+C:dout 3:-1:1044 ps
+C:rx 0:-1:1524 ps
+C:rx 1:-1:1597 ps
+C:rx 2:-1:575 ps
+C:rx 3:-1:1521 ps
+C:rx 4:-1:572 ps
+C:rx 5:-1:642 ps
+C:rx 6:-1:709 ps
+C:rx 7:-1:2252 ps
+C:code 0:-1:1038 ps
+C:code 1:-1:1110 ps
+C:code 2:-1:0 ps
+C:code 3:-1:1035 ps
+C:code 4:-1:0 ps
+C:code 5:-1:0 ps
+C:code 6:-1:0 ps
+C:code 7:-1:1844 ps
+C:emask 0:-1:0 ps
+C:emask 1:-1:0 ps
+C:emask 2:-1:0 ps
+C:emask 3:-1:0 ps
+C:emask 4:-1:0 ps
+C:emask 5:-1:0 ps
+C:emask 6:-1:0 ps
+C:emask 7:-1:0 ps
+C:din 0:-1:0 ps
+C:din 1:32:0 ps
+C:din 2:-1:0 ps
+C:din 3:-1:0 ps
+P:din_1:din_1:aux4_ins:32:474 ps
+P:aux4_ins:aux4:p3_ins:32:474 ps
+P:p3_ins:p3:xr2_x1_14_ins:32:474 ps
+P:xr2_x1_14_ins:xr2_x1_14_sig:xr2_x1_12_ins:32:474 ps
+P:xr2_x1_12_ins:xr2_x1_12_sig:r_7:32:474 ps
+P:r_7:r_7:xr2_x1_4_ins:32:474 ps
+P:xr2_x1_4_ins:xr2_x1_4_sig:par_ins:32:474 ps
+P:par_ins:par:err_double_ins:32:474 ps
+P:err_double_ins:err_double:err_double:32:474 ps
