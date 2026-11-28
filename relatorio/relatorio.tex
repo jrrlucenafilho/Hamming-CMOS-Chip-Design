@@ -1,0 +1,822 @@
+% =====================================================================
+%  relatorio.tex - Projeto de um codigo corretor de erros Hamming (7,4)
+%                  fluxo Alliance 5.0
+%
+%  Compilar com pdflatex relatorio.tex (duas vezes)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+% rotulos das legendas em portugues (sem babel, o padrao e' "Figure"/"Table")
+\captionsetup[figure]{name=Figura}
+\captionsetup[table]{name=Tabela}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\abstractname}{Resumo}
+\sisetup{output-decimal-marker={,},group-separator={\,}}
+
+\definecolor{vhdlkw}{RGB}{0,90,160}
+\definecolor{vhdlcm}{RGB}{0,120,0}
+\definecolor{lstbg}{RGB}{248,248,248}
+
+\lstdefinestyle{vhdl}{
+  language=VHDL,
+  backgroundcolor=\color{lstbg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{vhdlkw}\bfseries,
+  commentstyle=\color{vhdlcm}\itshape,
+  stringstyle=\color{red!70!black},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  frame=single, rulecolor=\color{gray!40},
+  breaklines=true, showstringspaces=false,
+  extendedchars=true, inputencoding=utf8,
+  literate=%
+    {á}{{\'a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {à}{{\`a}}1
+    {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+    {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+    {Ú}{{\'U}}1 {Ç}{{\c C}}1
+}
+
+\lstdefinestyle{c}{
+  language=C,
+  backgroundcolor=\color{lstbg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{vhdlkw}\bfseries,
+  commentstyle=\color{vhdlcm}\itshape,
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  frame=single, rulecolor=\color{gray!40},
+  breaklines=true, showstringspaces=false,
+  extendedchars=true, inputencoding=utf8,
+  literate=%
+    {á}{{\'a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {é}{{\'e}}1 {ê}{{\^e}}1
+    {í}{{\'i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1
+    {ç}{{\c c}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Ç}{{\c C}}1
+}
+
+\lstdefinestyle{shell}{
+  language=bash,
+  backgroundcolor=\color{lstbg},
+  basicstyle=\ttfamily\footnotesize,
+  commentstyle=\color{vhdlcm}\itshape,
+  frame=single, rulecolor=\color{gray!40},
+  breaklines=true, showstringspaces=false,
+}
+
+\title{\vspace{-1.5cm}\textbf{Projeto de Código Corretor de Erros\\ Hamming (7,4)}\\[0.3cm]
+\large Implementação, verificação e caracterização temporal com\\ Alliance 5.0}
+\author{Introdução à Microeletrônica - DSC/CI - UFPB\\[0.2cm]
+\small Aluno \underline{\hspace{5cm}}}
+\date{Novembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Este relatório descreve um código corretor de erros Hamming (7,4) com um
+bit extra de paridade global (SECDED), da descrição em VHDL até o layout
+físico nas células da biblioteca \texttt{sxlib}. O circuito codifica 4 bits de dado em 8 bits
+transmitidos, corrige automaticamente qualquer erro simples e detecta
+qualquer erro duplo. A verificação funcional foi feita com
+\texttt{genpat}/\texttt{asimut} sobre \num{1191} padrões de teste
+(\num{595} vetores cobrindo todas as 16 palavras de dados, as 8 posições de
+erro simples e os 28 pares de erro duplo), com zero divergências. O layout
+foi gerado com \texttt{ocp} (posicionamento) e \texttt{nero} (roteamento),
+passou no DRC (\texttt{druc}) e no LVS (\texttt{cougar} + \texttt{lvx}) sem
+erros. O atraso do caminho crítico saiu de duas medições independentes,
+\SI{3.34}{\nano\second} na estimativa da síntese e
+\SI{8.0}{\nano\second} na simulação lógica com os atrasos tabelados da
+biblioteca. Adotando o valor conservador da biblioteca, a
+frequência máxima de operação combinacional é de \SI{125}{\mega\hertz}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introdução}
+% =====================================================================
+
+Propomos a implementação dos circuitos codificador e decodificador do
+código de Hamming (7,4), a demonstração da correção automática de um erro em
+posição aleatória, a detecção de dois erros em posições aleatórias e a medida
+da velocidade de resposta (atraso e frequência máxima).
+
+O código de Hamming (7,4) puro, no entanto, \emph{não} detecta dois erros. A
+síndrome de um erro duplo é diferente de zero e aponta para uma terceira
+posição, o que faz com que o decodificador ``corrija'' um bit que não está
+errado e entrega um dado incorreto. Para atender ao requisito de detecção de dois erros
+foi acrescentado um bit de paridade global, transformando o circuito em um
+código (8,4) do tipo SECDED (\emph{Single Error Correction, Double Error
+Detection}). O núcleo Hamming (7,4) permanece o mesmo. O oitavo bit apenas
+permite distinguir erro ímpar de erro par.
+
+Todo o fluxo foi executado com as ferramentas Alliance 5.0
+(\texttt{vasy}, \texttt{boom}, \texttt{boog}, \texttt{loon},
+\texttt{genpat}, \texttt{asimut}, \texttt{ocp}, \texttt{nero},
+\texttt{druc}, \texttt{cougar}, \texttt{lvx}, \texttt{xsch}).
+
+\begin{table}[H]
+\centering
+\caption{Requisitos do projeto e onde são atendidos neste relatório.}
+\label{tab:requisitos}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Requisito & Resultado & Seção \\
+\midrule
+Corrigir 1 erro em posição aleatória & 128 casos, 0 falhas & \ref{sec:simulacao} \\
+Detectar 2 erros em posições aleatórias & 448 casos, 0 falhas & \ref{sec:simulacao} \\
+Atraso da resposta correta & \SI{8.0}{\nano\second} (pior caso) & \ref{sec:timing} \\
+Frequência máxima de operação & \SI{125}{\mega\hertz} & \ref{sec:timing} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Fundamentação}
+% =====================================================================
+
+\subsection{Hamming (7,4)}
+
+A palavra transmitida usa as posições 1 a 7, sendo as posições 1, 2 e 4 bits
+de paridade e as demais bits de dado.
+
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+posição & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+bit & $p_1$ & $p_2$ & $d_1$ & $p_3$ & $d_2$ & $d_3$ & $d_4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+com
+\begin{align}
+p_1 &= d_1 \oplus d_2 \oplus d_4, &
+p_2 &= d_1 \oplus d_3 \oplus d_4, &
+p_3 &= d_2 \oplus d_3 \oplus d_4.
+\end{align}
+
+No receptor, a síndrome é
+\begin{align}
+s_1 &= r_1 \oplus r_3 \oplus r_5 \oplus r_7, \nonumber\\
+s_2 &= r_2 \oplus r_3 \oplus r_6 \oplus r_7, \\
+s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7, \nonumber
+\end{align}
+e o valor binário $s = s_3s_2s_1$ é exatamente a posição do bit errado quando
+há um único erro.
+
+\subsection{O bit de paridade global e a detecção de dois erros}
+
+Acrescenta-se a oitava posição com
+\begin{equation}
+p_0 = d_1 \oplus d_2 \oplus d_3 \oplus d_4 \oplus p_1 \oplus p_2 \oplus p_3,
+\end{equation}
+de modo que toda palavra de 8 bits tenha número par de \texttt{1}s. No
+receptor calcula-se
+\begin{equation}
+P = \bigoplus_{i=1}^{8} r_i .
+\end{equation}
+
+A decisão combina a síndrome com $P$, conforme a
+Tabela~\ref{tab:secded}.
+
+\begin{table}[H]
+\centering
+\caption{Regra de decisão do código SECDED implementado.}
+\label{tab:secded}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$s$ & $P$ & Interpretação & Ação \\
+\midrule
+$000$ & 0 & sem erro & dado válido, nenhum sinal \\
+$000$ & 1 & erro no $p_0$ & dado válido, sinaliza erro simples \\
+$\neq 000$ & 1 & erro simples & corrige o bit $s$, sinaliza \\
+$\neq 000$ & 0 & erro duplo & \textbf{não} corrige, sinaliza \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+A correção é habilitada apenas quando $P=1$ (número ímpar de erros). Em erro
+duplo a síndrome aponta para uma posição arbitrária. Aplicar a correção nesse
+caso produziria um terceiro erro, portanto o circuito apenas levanta a
+bandeira \texttt{err\_double} e mantém o dado sem correção.
+
+\subsection{Limitação inerente}
+\label{sec:limitacao}
+
+Um código SECDED não corrige dois erros e não distingue, de forma inequívoca,
+três erros de um erro simples. Três bits errados também produzem $P=1$ e uma
+síndrome não nula. Nesse caso o circuito declara \texttt{err\_single} e aplica
+uma correção que piora a palavra. Essa limitação é documentada na
+Seção~\ref{sec:simulacao} com três vetores de teste.
+
+\subsection{Definição de atraso e de frequência máxima}
+
+Como o circuito é puramente combinacional, precisamos definir a frequência
+máxima. Adotamos a definição conservadora
+\begin{equation}
+f_{\max} = \frac{1}{t_{pd}},
+\label{eq:fmax}
+\end{equation}
+onde $t_{pd}$ é o tempo, contado a partir da última mudança de entrada, até
+que \emph{todas} as saídas estejam válidas e estáveis. Em um sistema
+síncrono, com registradores nas fronteiras, a expressão correspondente seria
+$f_{\max} = 1/(t_{cq} + t_{pd} + t_{su})$, necessariamente menor.
+
+% =====================================================================
+\section{Arquitetura}
+% =====================================================================
+
+A organização adotada está na Figura~\ref{fig:blocos}. A máscara
+\texttt{emask} injeta erros de forma controlada no barramento, isso torna a
+demonstração autocontida. Não precisamos alterar o circuito nem o arquivo
+de padrões para testar qualquer posição de erro.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm and 1.6cm,
+  bloco/.style={draw, rounded corners, fill=blue!5, minimum width=2.6cm,
+                minimum height=1.1cm, align=center, font=\small},
+  soma/.style={draw, circle, fill=orange!15, minimum size=0.8cm, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick}
+]
+  \node (in)  {\texttt{din(3:0)}};
+  \node[bloco, right=of in] (enc) {Codificador\\Hamming+SECDED};
+  \node[soma, right=of enc] (xor) {$\oplus$};
+  \node[bloco, right=of xor] (dec) {Decodificador\\correção/detecção};
+  \node[right=1.2cm of dec, align=left] (out) {\texttt{dout(3:0)}\\ \texttt{err\_single}\\ \texttt{err\_double}\\ \texttt{syn(2:0)}};
+
+  \node[below=0.9cm of xor, font=\small] (mask) {\texttt{emask(7:0)}};
+
+  \draw[arr] (in) -- (enc);
+  \draw[arr] (enc) -- node[above,font=\scriptsize]{\texttt{code(7:0)}} (xor);
+  \draw[arr] (xor) -- node[above,font=\scriptsize]{\texttt{rx(7:0)}} (dec);
+  \draw[arr] (dec) -- (out);
+  \draw[arr] (mask) -- (xor);
+\end{tikzpicture}
+\caption{Diagrama de blocos. O XOR com \texttt{emask} representa o canal
+ruidoso. Cada bit em \texttt{1} inverte o bit correspondente da palavra
+transmitida.}
+\label{fig:blocos}
+\end{figure}
+
+\paragraph{Portas do circuito.}
+Entradas \texttt{din(3:0)} e \texttt{emask(7:0)}. Saídas \texttt{code(7:0)}
+(palavra codificada), \texttt{rx(7:0)} (palavra recebida, já com o erro
+injetado), \texttt{dout(3:0)} (dado corrigido), \texttt{err\_single},
+\texttt{err\_double} e \texttt{syn(2:0)} (síndrome). Juntamente às portas de
+alimentação \texttt{vdd}/\texttt{vss}.
+
+% =====================================================================
+\section{Implementação em VHDL}
+\label{sec:vhdl}
+% =====================================================================
+
+Três arquivos compõem a descrição,
+\texttt{hamming\_enc.vhd}, \texttt{hamming\_dec.vhd} e
+\texttt{hamming\_top.vhd}.
+
+\medskip
+Utilizamos apenas VHDL de fluxo de dados (\emph{dataflow}) com
+\texttt{std\_logic}, sem \texttt{process}, sem \texttt{numeric\_std} e sem
+funções definidas pelo usuário. Esse é o subconjunto que o \texttt{vasy}
+traduz sem ambiguidade. Cada atribuição concorrente vira uma equação
+booleana, que o \texttt{boom} otimiza e o \texttt{boog} mapeia em células.
+
+\medskip
+Optamos por uma entidade única, sem subcircuitos, em vez de instanciar o
+codificador e o decodificador como componentes. É o caminho mais direto para
+sintetizar, já que fica tudo em um arquivo e o \texttt{boog} enxerga o cone
+inteiro, o que importa aqui porque a paridade global atravessa a fronteira
+entre os dois blocos.
+
+\subsection{Codificador}
+
+\begin{lstlisting}[style=vhdl,caption={Trecho de \texttt{hamming\_enc.vhd}: equações das paridades e montagem da palavra.}]
+  p1 <= d(0) xor d(1) xor d(3);   -- posicao 1: d0(3), d1(5), d3(7)
+  p2 <= d(0) xor d(2) xor d(3);   -- posicao 2: d0(3), d2(6), d3(7)
+  p3 <= d(1) xor d(2) xor d(3);   -- posicao 4: d1(5), d2(6), d3(7)
+  -- paridade global: XOR de todos os bits (inclusive as paridades)
+  p0 <= d(0) xor d(1) xor d(2) xor d(3) xor p1 xor p2 xor p3;
+  c(0) <= p1;  c(1) <= p2;  c(2) <= d(0);  c(3) <= p3;
+  c(4) <= d(1); c(5) <= d(2); c(6) <= d(3); c(7) <= p0;
+\end{lstlisting}
+
+\subsection{Decodificador}
+
+A decodificação da síndrome é feita por sete equações de produtos
+(\emph{one-hot}), em vez de comparações com vetores, para que o mapeamento
+para a biblioteca use diretamente portas \textsc{and}/\textsc{inv}.
+
+\begin{lstlisting}[style=vhdl,caption={Trecho de \texttt{hamming\_dec.vhd}: síndrome, máscaras e correção.}]
+  s(0) <= r(0) xor r(2) xor r(4) xor r(6);
+  s(1) <= r(1) xor r(2) xor r(5) xor r(6);
+  s(2) <= r(3) xor r(4) xor r(5) xor r(6);
+  par <= r(0) xor r(1) xor r(2) xor r(3) xor
+         r(4) xor r(5) xor r(6) xor r(7);
+
+  f0 <= (not s(2)) and (not s(1)) and (s(0));   -- posicao 1
+  ...
+  f6 <= (s(2)) and (s(1)) and (s(0));           -- posicao 7
+
+  rc(0) <= r(0) xor (f0 and par);   -- so corrige se par = 1
+  ...
+  rc(7) <= r(7);                    -- p0 nunca e' corrigido
+
+  d(0) <= rc(2); d(1) <= rc(4); d(2) <= rc(5); d(3) <= rc(6);
+  any    <= s(2) or s(1) or s(0);
+  double <= any and (not par);
+  single <= par;
+\end{lstlisting}
+
+% =====================================================================
+\section{Síntese lógica}
+\label{sec:sintese}
+% =====================================================================
+
+\subsection{Fluxo}
+
+\begin{lstlisting}[style=shell,caption={Fluxo de síntese usado (slides da disciplina).}]
+cd build                                      # as ferramentas gravam no cwd
+cp ../vhdl/*.vhd .                            # o vasy le o .vhd do cwd
+cp ../synth/*.lax .                           # parametros do boog e do loon
+vasy -V -I vhd -a hamming_top                 # VHDL -> VBE
+boom -A -d 100 hamming_top hamming_top_boom   # otimizacao booleana
+boog hamming_top_boom hamming_top_boog4 hamming_top  # VBE -> VST (le o .lax)
+loon hamming_top_boog4 hamming_top_loon       # opcional
+\end{lstlisting}
+
+O \texttt{boog} e o \texttt{loon} leem um arquivo \texttt{.lax} cujo nome é o
+último argumento da linha de comando. Geramos duas versões para comparar, a
+padrão (\texttt{\#M\{2\}}, 50\,\% área / 50\,\% atraso) e a orientada a
+atraso (\texttt{\#M\{4\}}). O \texttt{hamming\_top.lax} do projeto fixa o
+modo de atraso (\texttt{\#M\{4\}}) e o nível máximo de esforço
+(\texttt{\#L\{5\}}). Como o \texttt{loon} procura um \texttt{.lax} com o
+nome da saída, ele é copiado para \texttt{hamming\_top\_loon.lax} antes da
+chamada.
+
+\subsection{Resultados}
+
+\begin{table}[H]
+\centering
+\caption{Resultado das três variantes de síntese.}
+\label{tab:sintese}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variante & células & área de célula & $t_{pd}$ estimado & portas XOR \\
+ & & (\si{\micro\meter\squared}) & (ns) & (xr2/nxr2) \\
+\midrule
+\texttt{boog} modo 2 (50/50) & 76 & 1868,4 & 3,354 & 42 \\
+\texttt{boog} modo 4 (atraso) & 89 & 2300,4 & 3,339 & 56 \\
+\texttt{loon} sobre o modo 4 & 92 & 2343,6 & 3,568 & 56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As contagens vêm da lista de instâncias de cada \texttt{.vst}, a área é a
+soma das áreas de célula do arquivo Liberty da \texttt{sxlib}
+(\texttt{cells/sxlib/sxlib.lib}) e o atraso é a
+estimativa que o \texttt{boog} imprime ao final do mapeamento.
+
+O modo orientado a atraso acrescentou 13 células e 23\,\% de área e reduz
+apenas \SI{15}{\pico\second} na estimativa. Provavelmente porque a paridade global é uma cadeia de XOR e uma porta XOR da
+\texttt{sxlib} (\texttt{xr2\_x1}) custa o dobro de uma \texttt{nand} ou
+\texttt{nor} (mais de 60\,\% das células do circuito são XOR).
+
+O \texttt{loon} \emph{piorou} o circuito (colocou três buffers no caminho
+crítico, de \SI{3339}{\pico\second} para \SI{3568}{\pico\second}), o caso
+previsto nos slides em que a otimização local atrapalha. Daqui para frente
+utilizamos a versão do \texttt{boog} em modo 4. A área não era restrição
+neste projeto, mas o ganho de atraso foi desprezível, e num projeto limitado
+por área o modo 2 seria a escolha.
+
+\begin{table}[H]
+\centering
+\caption{Composição do netlist final (89 instâncias). As quantidades foram contadas no arquivo \texttt{hamming\_top\_boog4.vst} e as áreas somadas a partir do \texttt{sxlib.lib}.}
+\label{tab:celulas}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Célula & quantidade & área total (\si{\micro\meter\squared}) \\
+\midrule
+\texttt{xr2\_x1} (XOR2)   & 53 & 1717,2 \\
+\texttt{buf\_x2}          & 19 & 273,6 \\
+\texttt{no2\_x1} (NOR2)   & 7  & 100,8 \\
+\texttt{na2\_x1} (NAND2)  & 3  & 43,2 \\
+\texttt{nxr2\_x1} (XNOR2) & 3  & 97,2 \\
+\texttt{on12\_x1}, \texttt{a2\_x2}, \texttt{noa22\_x1}, \texttt{inv\_x2} & 1 cada & 68,4 \\
+\midrule
+\textbf{Total} & \textbf{89} & \textbf{2300,4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Caminho crítico}
+
+A análise estática (\texttt{scripts/timing/critical\_path.py}) percorre o
+\texttt{.vst}, atribui a cada célula o atraso declarado no seu \texttt{.vbe}
+e soma o pior caminho. O resultado é uma cadeia de oito portas, de
+\texttt{emask(5)} até \texttt{dout(3)}.
+
+\begin{center}
+\small
+XOR $\rightarrow$ XOR $\rightarrow$ XOR $\rightarrow$ XOR $\rightarrow$ XOR
+$\rightarrow$ XNOR $\rightarrow$ NOR $\rightarrow$ XOR
+\end{center}
+
+\noindent
+O primeiro XOR é o do canal, que injeta o erro em \texttt{emask(5)} e produz
+$r_5$. Os quatro seguintes encadeiam os bits recebidos até o OU-exclusivo de
+$r_0$ a $r_6$, e a XNOR com $r_7$ fecha a paridade em \texttt{not\_par}. A NOR
+combina o termo one-hot da síndrome com essa paridade, habilitando a correção,
+e o último XOR aplica a correção à posição 7, que é o dado \texttt{dout(3)}. A
+soma dos atrasos tabelados é
+$5\times\SI{1000}{} + \SI{1100}{} + \SI{900}{} + \SI{1000}{} =
+\SI{8000}{\pico\second}$, que é o mesmo valor da simulação na
+Seção~\ref{sec:timing}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{../figuras/esquematico.png}
+\caption{Esquemático do netlist sintetizado no \texttt{xsch}.}
+\label{fig:esquematico}
+\end{figure}
+
+% =====================================================================
+\section{Verificação funcional}
+\label{sec:simulacao}
+% =====================================================================
+
+\subsection{Geração dos padrões com \texttt{genpat}}
+
+O programa \texttt{gen\_hamming\_pat.c} cria o arquivo de patterns.
+Testando todos os casos do circuito.
+
+\begin{table}[H]
+\centering
+\caption{Cobertura do arquivo \texttt{hamming\_all.pat}.}
+\label{tab:cobertura}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Caso & vetores & verificação \\
+\midrule
+Sem erro (16 palavras) & 16 & \texttt{dout}, \texttt{code}, \texttt{rx}, \texttt{syn} \\
+Erro simples (16 $\times$ 8 posições) & 128 & \texttt{dout} corrigido + \texttt{err\_single} \\
+Erro duplo (16 $\times$ 28 pares) & 448 & \texttt{err\_double}, \texttt{dout} em \emph{don't care} \\
+Erro triplo (limitação) & 3 & documenta o comportamento \\
+\midrule
+Total & 595 vetores & \num{1191} padrões com as transições \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Execução no \texttt{asimut}}
+
+O mesmo arquivo de padrões foi aplicado em quatro configurações.
+
+\begin{lstlisting}[style=shell,caption={Comandos das quatro simulações da Tabela~\ref{tab:asimut}.}]
+# VBE, antes da sintese (atraso zero)
+asimut -b -zd hamming_top hamming_all hamming_res_b
+
+# VST pos-sintese, atraso zero
+asimut -zd hamming_top_boog4 hamming_all hamming_res_zd
+
+# VST pos-sintese, atraso fixo de 1 ns por porta
+asimut -fd 1 hamming_top_boog4 hamming_all hamming_res_fd
+
+# VST pos-sintese, atrasos tabelados nos .vbe da sxlib
+asimut hamming_top_boog4 hamming_all hamming_res_real
+\end{lstlisting}
+
+O \texttt{VH\_MAXERR} foi elevado para \num{2000} durante a depuração, porque o
+padrão de \num{10} erros (valor de fábrica) interrompe a simulação antes de
+mostrar o conjunto das divergências.
+
+\begin{table}[H]
+\centering
+\caption{Resultado das simulações (arquivo com 1191 padrões).}
+\label{tab:asimut}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Circuito & Modelo de atraso & padrões & erros \\
+\midrule
+\texttt{hamming\_top} (VBE, antes da síntese) & zero (\texttt{-zd}) & 1191 & \textbf{0} \\
+\texttt{hamming\_top\_boog4} (VST, pós-síntese) & zero (\texttt{-zd}) & 1191 & \textbf{0} \\
+\texttt{hamming\_top\_boog4} & fixo \SI{1}{\nano\second} (\texttt{-fd 1}) & 1191 & \textbf{0} \\
+\texttt{hamming\_top\_boog4} & tabelado da \texttt{sxlib} & 1191 & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+VBE comportamental e VST sintetizado dão o mesmo resultado nos 595
+vetores, o que mostra que a síntese preservou a função.
+
+A Figura~\ref{fig:xpat} é a captura da janela do \texttt{xpat}, aberto
+sobre o resultado da simulação (\texttt{xpat -l hamming\_demo}). É a leitura direta do simulador, sem
+pós-processamento. \texttt{din} fica fixo em \texttt{A} e \texttt{emask}
+percorre as oito posições de erro simples, \texttt{syn} acompanha a posição do
+erro (1 a 7), \texttt{dout} permanece \texttt{A} e \texttt{err\_single}
+fica em 1. A Figura~\ref{fig:sim1} mostra a mesma simulação redesenhada em
+Python, com eixos de tempo e valores numéricos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../figuras/xpat_simples.png}
+\caption{Janela do \texttt{xpat} com o resultado da simulação
+(\texttt{hamming\_demo.pat}, extraído de \texttt{hamming\_res\_zd.pat}).
+Barras violeta são barramentos (valor em hexadecimal, um por padrão). Linhas
+finas são sinais de 1 bit.}
+\label{fig:xpat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{../figuras/sim_simples.png}
+\caption{Mesmo resultado da Figura~\ref{fig:xpat}, redesenhado a partir do
+arquivo \texttt{.pat} para ter eixos e valores numéricos. Erro simples em
+posições sucessivas com \texttt{din} fixo em \texttt{0xA}, \texttt{rx} muda,
+a síndrome acompanha a posição e \texttt{dout} permanece \texttt{0xA}
+(correção automática).}
+\label{fig:sim1}
+\end{figure}
+
+\paragraph{Erro duplo.}
+Com dois bits errados (\texttt{hamming\_demo2.pat}, oito pares sobre a palavra
+\texttt{0xA}) o circuito detecta mas não corrige. \texttt{err\_double}=1,
+\texttt{err\_single}=0 e \texttt{dout} deixa de ser \texttt{A}. O valor de
+\texttt{dout} não é comparado no arquivo de padrões, porque o código SECDED
+não o garante.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../figuras/xpat_duplo.png}
+\caption{Janela do \texttt{xpat} para o caso de erro duplo
+(\texttt{hamming\_demo2.pat}). \texttt{emask} percorre pares de posições
+(\texttt{0C}, \texttt{14}, \texttt{24}, \texttt{44}, \texttt{84},
+\texttt{18}, \texttt{28}, \texttt{48}), \texttt{err\_double} em vermelho
+(1), \texttt{err\_single} em ciano (0) e \texttt{dout} assumindo valores
+arbitrários (\texttt{B}, \texttt{9}, \texttt{F}, \texttt{3}, \ldots).}
+\label{fig:xpat-dup}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../figuras/sim_duplo.png}
+\caption{Mesmo resultado da Figura~\ref{fig:xpat-dup}, redesenhado a partir
+do \texttt{.pat}. \texttt{din} fixo em \texttt{0xA}, \texttt{err\_single}
+em 0, \texttt{err\_double} em 1 e \texttt{dout} variando sem relação com a
+entrada.}
+\label{fig:sim2}
+\end{figure}
+
+Como o \texttt{emask} é uma entrada, qualquer posição de erro, inclusive
+as ``aleatórias'' pedidas no enunciado, é obtida apenas mudando o valor
+aplicado. Os arquivos \texttt{hamming\_demo.pat} e
+\texttt{hamming\_demo2.pat} reproduzem as duas situações.
+
+\subsection{Erro triplo}
+
+Nos três vetores de erro triplo o circuito responde \texttt{err\_single}=1 e
+\texttt{err\_double}=0 e faz uma correção errada. É a limitação do qual falamos
+na Seção~\ref{sec:limitacao}. Um código SECDED não consegue diferenciar três erros
+de um erro simples.
+
+% =====================================================================
+\section{Layout físico}
+\label{sec:layout}
+% =====================================================================
+
+O posicionamento e o roteamento usam o mesmo nome-base do netlist, já que as
+ferramentas da Alliance combinam o \texttt{.vst} (lógico) com o \texttt{.ap}
+(físico) pelo nome.
+
+\begin{lstlisting}[style=shell,caption={Posicionamento, roteamento, DRC, extração e LVS.}]
+ocp  -v hamming_top_boog4 hamming_top_boog4    # -> hamming_top_boog4.ap
+nero -v -2 hamming_top_boog4 hamming_top_r     # -> hamming_top_r.ap
+druc -v hamming_top_r                          # DRC  -> .drc vazio
+MBK_OUT_LO=al cougar -v -ar hamming_top_r      # extracao com R e C -> .al
+lvx vst al hamming_top_boog4 hamming_top_r -a  # LVS
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{Resultados do layout.}
+\label{tab:layout}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Grandeza & valor \\
+\midrule
+Instâncias posicionadas & 89 lógicas (+ 66 de preenchimento) \\
+Caixa envolvente & 42\,500\,$\lambda$ $\times$ 45\,000\,$\lambda$ \\
+ & $\approx \SI{51}{\micro\meter} \times \SI{54}{\micro\meter}$ \\
+Área do núcleo & \SI{2754}{\micro\meter\squared} \\
+Área de célula & \SI{2300}{\micro\meter\squared} (83,5\,\% do núcleo) \\
+DRC (\texttt{druc}) & 0 erros \\
+LVS (\texttt{lvx}) & \emph{netlists identical} \\
+Capacitância extraída (\texttt{cougar -ar}) & \SI{10.9}{\pico\farad} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+A escala $\lambda = \SI{1.2}{\nano\meter}$ foi obtida comparando a caixa da
+célula \texttt{na2\_x1} no layout simbólico
+($2000\lambda \times 5000\lambda$) com sua área no arquivo Liberty
+(\SI{14.4}{\micro\meter\squared}).
+
+A Figura~\ref{fig:graal} é a captura da janela do \texttt{graal}, aberto
+diretamente sobre o arquivo roteado (\texttt{graal -l hamming\_top\_r}).
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{../figuras/graal_layout.png}
+\caption{Janela do \texttt{graal} com o layout roteado
+(\texttt{hamming\_top\_r.ap}), todas as camadas visíveis. O zoom foi
+ajustado com o botão \emph{Fit} do painel \emph{Zoom}.}
+\label{fig:graal}
+\end{figure}
+
+% =====================================================================
+\section{Temporização}
+\label{sec:timing}
+% =====================================================================
+
+Medimos o atraso do caminho crítico de duas maneiras.
+
+\subsection{Método A - estimativa da síntese}
+
+O \texttt{boog} calculou o pior caminho com o modelo interno e gravou o
+resultado no arquivo \texttt{.xsc}.
+A estimativa dá \SI{3339}{\pico\second}, de \texttt{din(2)} a
+\texttt{dout(0)}.
+
+\subsection{Método B - simulação lógica com os atrasos da biblioteca}
+
+Os arquivos \texttt{.vbe} da \texttt{sxlib} declaram um atraso por porta
+(\texttt{inv\_x1} = \SI{700}{\pico\second}, \texttt{na2\_x1} =
+\SI{900}{\pico\second}, \texttt{xr2\_x1} = \SI{1000}{\pico\second}). O
+\texttt{asimut} usa esses valores quando nenhum modo de atraso é imposto.
+Para fazer a medição, geramos um padrão com as saídas declaradas \texttt{spy}.
+O simulador gravou cada evento de saída, e calculamos o atraso como a diferença
+entre a troca da entrada e o último evento.
+
+\begin{lstlisting}[style=shell,caption={Medida do atraso pelo arquivo de resultado do \texttt{asimut}.}]
+genpat ../genpat/gen_hamming_delay    # gera hamming_delay.pat (saidas spy)
+asimut hamming_top_boog4 hamming_delay hamming_delay_res
+../scripts/pat/measure_tpd.py hamming_delay_res.pat
+#  t_pd MAXIMO = 8.000 ns  ->  f_max = 125.0 MHz
+\end{lstlisting}
+
+O valor bate com a soma estática da
+Seção~\ref{sec:sintese} (\SI{8.0}{\nano\second}), com o último evento sempre
+em \texttt{err\_single}/\texttt{err\_double} ou \texttt{dout}.
+
+\subsection{Comparação e frequência máxima}
+
+\begin{table}[H]
+\centering
+\caption{Atraso do caminho crítico pelos dois métodos.}
+\label{tab:timing}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Método & modelo & $t_{pd}$ (ns) & $f_{\max}=1/t_{pd}$ \\
+\midrule
+\texttt{boog} (estimativa) & interno, simplificado & 3,34 & \SI{300}{\mega\hertz} \\
+\texttt{asimut} & atrasos tabelados da \texttt{sxlib} & 8,00 & \SI{125}{\mega\hertz} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os dois números são diferentes porque os modelos também são. A estimativa do
+\texttt{boog} usa um modelo interno simplificado. Já os arquivos
+\texttt{.vbe} têm um valor único por porta, sem distinguir carga,
+transição de entrada ou subida/descida. Preferimos usar o número da biblioteca,
+que é o que o Alliance usa e confere uma visão mais "realista".
+Adotamos \SI{8.0}{\nano\second}.
+
+\paragraph{Grandezas pedidas}
+\begin{itemize}
+\item \textbf{Atraso da resposta correta}: \SI{8.0}{\nano\second} do pior
+caso de entrada até \texttt{dout}/\texttt{err\_single} válidos.
+\item \textbf{Frequência máxima de operação correta}:
+$f_{\max} = 1/t_{pd} = \SI{125}{\mega\hertz}$ com os atrasos da biblioteca.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusões}
+% =====================================================================
+
+O circuito faz o que propõe. Corrige erros simples (128 casos no
+\texttt{asimut}) e detecta qualquer erro duplo (448 casos também no \texttt{asimut}),
+sempre informando a síndrome. Lembrando que utilizamos o bit de paridade
+global devido ao fato de que, sem ele, o Hamming (7,4) entregaria dados
+errados quando dois bits chegam trocados.
+
+Alguns pontos do modelo final:
+
+\begin{enumerate}
+\item O custo do XOR domina a área e o atraso como esperado.
+Mais de 60\,\% das células são portas XOR,
+e a paridade global são oito XORS contínuos.
+
+\item A otimização chegou a piorar o circuito. O \texttt{loon} o piorou
+em ~\SI{7}{\%} enquanto a versão que mantemos foi a que o \texttt{boog} (em modo de atraso)
+gastou 23\,\% mais área para um pequeno ganho de \SI{15}{\pico\second}.
+Mantemos essa versão assumindo uma situação em que +23\% de área não seja um bottleneck.
+\end{enumerate}
+
+\newpage
+% =====================================================================
+\section*{Como reproduzir}
+\addcontentsline{toc}{section}{Como reproduzir}
+% =====================================================================
+
+Os comandos abaixo reproduzem o fluxo completo (carregar com
+\texttt{source ../alliance/env.sh} ou \texttt{source env.fish}).
+
+\begin{lstlisting}[style=shell]
+cd build                             # todas as ferramentas gravam no cwd
+cp ../vhdl/*.vhd .                   # o vasy so le .vhd do cwd
+cp ../synth/*.lax .                  # parametros do boog e do loon
+
+# 1) sintese
+vasy -V -I vhd -a hamming_top && boom -A -d 100 hamming_top hamming_top_boom \
+  && boog hamming_top_boom hamming_top_boog4 hamming_top
+loon hamming_top_boog4 hamming_top_loon          # opcional (piorou o atraso)
+
+# 2) padroes e simulacao
+genpat ../genpat/gen_hamming_pat && genpat ../genpat/gen_hamming_delay
+asimut -zd hamming_top_boog4 hamming_all hamming_res_zd
+asimut hamming_top_boog4 hamming_delay hamming_delay_res
+
+# 2b) visualizacao dos padroes (capturas do xpat) e graficos em Python
+../scripts/pat/make_demo.py hamming_res_zd.pat   # gera os .pat das figuras
+xpat -l hamming_demo                             # erro simples
+xpat -l hamming_demo2                            # erro duplo
+../scripts/pat/plot_pat.py hamming_res_zd.pat --from 1940 --to 2090 \
+    --signals din emask dout err_single err_double syn \
+    --out ../figuras/sim_simples.png
+../scripts/pat/plot_pat.py hamming_res_zd.pat --from 8770 --to 8920 \
+    --signals din emask dout err_single err_double syn \
+    --out ../figuras/sim_duplo.png
+
+# 3) layout e verificacao fisica
+ocp -v hamming_top_boog4 hamming_top_boog4 && \
+  nero -v -2 hamming_top_boog4 hamming_top_r
+druc -v hamming_top_r
+MBK_OUT_LO=al cougar -v -ar hamming_top_r
+lvx vst al hamming_top_boog4 hamming_top_r -a
+graal -l hamming_top_r                           # layout no editor simbolico
+
+# 4) temporizacao
+../scripts/pat/measure_tpd.py hamming_delay_res.pat
+../scripts/timing/critical_path.py hamming_top_boog4.vst
+\end{lstlisting}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Arquivo & conteúdo \\
+\midrule
+\texttt{vhdl/*.vhd} & descrição VHDL comentada \\
+\texttt{genpat/*.c} & geradores de padrões \\
+\texttt{scripts/pat/} & recortes e gráficos a partir dos arquivos \texttt{.pat} \\
+\texttt{scripts/timing/} & medida de atraso e caminho crítico \\
+\texttt{figuras/} & figuras deste relatório \\
+\texttt{synth/*.lax} & parâmetros do \texttt{boog} e do \texttt{loon} \\
+\texttt{build/} & artefatos do fluxo (\texttt{.vbe}, \texttt{.vst}, \texttt{.ap}, \texttt{.pat}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\begin{thebibliography}{2}
+\bibitem{alliance} Alliance CAD System, LIP6/UPMC.
+  \url{https://github.com/lip6/alliance}.
+\bibitem{slides} H. L. D. de S. Cavalcante.
+  \emph{Introdução à Microeletrônica}.
+\end{thebibliography}
+
+\end{document}
