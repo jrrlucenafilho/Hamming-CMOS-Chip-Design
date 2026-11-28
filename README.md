@@ -167,6 +167,7 @@ cp ../synth/*.lax .
 vasy -V -I vhd -a hamming_top
 boom -A -d 100 hamming_top hamming_top_boom
 boog hamming_top_boom hamming_top_boog4 hamming_top
+xsch -l hamming_top_boog4        # schematic of the netlist
 
 genpat ../genpat/gen_hamming_pat
 asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
@@ -186,6 +187,7 @@ lvx vst al hamming_top_boog4 hamming_top_r -a
 vasy -V -I vhd -a hamming_top
 boom -A -d 100 hamming_top hamming_top_boom
 boog hamming_top_boom hamming_top_boog4 hamming_top        # delay mode (#M{4})
+xsch -l hamming_top_boog4                                  # schematic of the netlist
 loon hamming_top_boog4 hamming_top_loon                    # optional, made it worse
 
 # 2) test patterns and simulation

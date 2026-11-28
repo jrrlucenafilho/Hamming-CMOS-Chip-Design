@@ -368,6 +368,7 @@ vasy -V -I vhd -a hamming_top                 # VHDL -> VBE
 boom -A -d 100 hamming_top hamming_top_boom   # otimizacao booleana
 boog hamming_top_boom hamming_top_boog4 hamming_top  # VBE -> VST (le o .lax)
 loon hamming_top_boog4 hamming_top_loon       # opcional
+xsch -l hamming_top_boog4                     # esquematico do netlist
 \end{lstlisting}
 
 O \texttt{boog} e o \texttt{loon} leem um arquivo \texttt{.lax} cujo nome é o
@@ -683,11 +684,7 @@ Mantemos essa versão assumindo uma situação em que +23\% de área não seja u
 % =====================================================================
 
 Os comandos abaixo reproduzem o fluxo completo (carregar com
-\texttt{source ../alliance/env.sh} ou \texttt{source env.fish}). A forma
-\texttt{VAR=valor comando} não existe no \texttt{fish}, por isso a extração
-de carga aparece como \texttt{env VAR=valor comando}, que vale nos dois
-shells. No \texttt{fish} puro seria \texttt{set -x MBK\_OUT\_LO al} numa
-linha e o \texttt{cougar} na seguinte.
+\texttt{source ../alliance/env.sh} ou \texttt{source env.fish}).
 
 \begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize]
 cd build                             # todas as ferramentas gravam no cwd
@@ -699,6 +696,7 @@ cp ../synth/*.lax .                  # parametros do boog e do loon
 vasy -V -I vhd -a hamming_top
 boom -A -d 100 hamming_top hamming_top_boom
 boog hamming_top_boom hamming_top_boog4 hamming_top
+xsch -l hamming_top_boog4                        # esquematico do netlist
 loon hamming_top_boog4 hamming_top_loon          # opcional (piorou o atraso)
 
 # 2) padroes e simulacao
