@@ -106,15 +106,6 @@ all 16 data words and every single and double error position.
 </tr>
 </table>
 
-The same windows, redrawn from the `asimut` result file:
-
-<table>
-<tr>
-<td width="50%"><img src="docs/img/sim_simples.png" alt="single error simulation"></td>
-<td width="50%"><img src="docs/img/sim_duplo.png" alt="double error simulation"></td>
-</tr>
-</table>
-
 All four simulation setups report 0 errors over the 1,191 patterns, from the
 behavioural VHDL down to the netlist with tabulated delays.
 
@@ -217,9 +208,6 @@ asimut hamming_top_boog4 hamming_demo hamming_demo_res
 asimut hamming_top_boog4 hamming_demo2 hamming_demo2_res
 xpat -l hamming_demo_res      # single error
 xpat -l hamming_demo2_res     # double error
-../scripts/pat/plot_pat.py hamming_demo_res.pat --from 0 --to 250 \
-    --signals din emask dout err_single err_double syn \
-    --out ../figuras/sim_simples.png
 
 # 3) physical layout, DRC, LVS and load extraction
 MBK_OUT_LO=al cougar -v -ar hamming_top_r

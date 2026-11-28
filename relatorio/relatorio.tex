@@ -539,8 +539,7 @@ sobre o resultado da simulação (\texttt{xpat -l hamming\_demo\_res}). É a lei
 pós-processamento. \texttt{din} fica fixo em \texttt{A} e \texttt{emask}
 percorre as oito posições de erro simples, \texttt{syn} acompanha a posição do
 erro (1 a 7), \texttt{dout} permanece \texttt{A} e \texttt{err\_single}
-fica em 1. A Figura~\ref{fig:sim1} mostra a mesma simulação redesenhada em
-Python, com eixos de tempo e valores numéricos.
+fica em 1.
 
 \begin{figure}[H]
 \centering
@@ -550,17 +549,6 @@ Python, com eixos de tempo e valores numéricos.
 Barras violeta são barramentos (valor em hexadecimal, um por padrão). Linhas
 finas são sinais de 1 bit.}
 \label{fig:xpat}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.82\textwidth]{../figuras/sim_simples.png}
-\caption{Mesmo resultado da Figura~\ref{fig:xpat}, redesenhado a partir do
-arquivo \texttt{.pat} para ter eixos e valores numéricos. Erro simples em
-posições sucessivas com \texttt{din} fixo em \texttt{0xA}, \texttt{rx} muda,
-a síndrome acompanha a posição e \texttt{dout} permanece \texttt{0xA}
-(correção automática).}
-\label{fig:sim1}
 \end{figure}
 
 \paragraph{Erro duplo.}
@@ -580,16 +568,6 @@ não o garante.
 (1), \texttt{err\_single} em ciano (0) e \texttt{dout} assumindo valores
 arbitrários (\texttt{B}, \texttt{9}, \texttt{F}, \texttt{3}, \ldots).}
 \label{fig:xpat-dup}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.78\textwidth]{../figuras/sim_duplo.png}
-\caption{Mesmo resultado da Figura~\ref{fig:xpat-dup}, redesenhado a partir
-do \texttt{.pat}. \texttt{din} fixo em \texttt{0xA}, \texttt{err\_single}
-em 0, \texttt{err\_double} em 1 e \texttt{dout} variando sem relação com a
-entrada.}
-\label{fig:sim2}
 \end{figure}
 
 Como o \texttt{emask} é uma entrada, qualquer posição de erro, inclusive
@@ -781,12 +759,6 @@ asimut hamming_top_boog4 hamming_demo hamming_demo_res
 asimut hamming_top_boog4 hamming_demo2 hamming_demo2_res
 xpat -l hamming_demo_res                          # erro simples
 xpat -l hamming_demo2_res                         # erro duplo
-../scripts/pat/plot_pat.py hamming_demo_res.pat --from 0 --to 250 \
-    --signals din emask dout err_single err_double syn \
-    --out ../figuras/sim_simples.png
-../scripts/pat/plot_pat.py hamming_demo2_res.pat --from 0 --to 250 \
-    --signals din emask dout err_single err_double syn \
-    --out ../figuras/sim_duplo.png
 
 # 3) layout e verificacao fisica
 ocp -v hamming_top_boog4 hamming_top_boog4
