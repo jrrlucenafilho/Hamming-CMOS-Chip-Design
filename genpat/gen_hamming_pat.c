@@ -4,8 +4,7 @@
  *  SECDED, usando a biblioteca genpat da Alliance (aula 17).
  *
  *  Uso:
- *      genpat gen_hamming_pat          -> gera hamming_all.pat   (completo)
- *      genpat -D DEMO gen_hamming_pat  -> gera hamming_demo.pat  (amostra)
+ *      genpat gen_hamming_pat          -> gera hamming_all.pat
  *
  *  O programa calcula, em C, exatamente as mesmas equacoes do VHDL, o que
  *  permite comparar a saida esperada (valor com "?") com a simulacao.
@@ -191,17 +190,8 @@ int main(int argc, char *argv[])
   int  d, i, j;
   int  emask;
   char titulo[64];
-  int  demo = 0;
 
-  // modo demonstracao (amostra aleatoria) definido na compilacao
-#ifdef DEMO
-  demo = 1;
-#endif
-
-  if (demo)
-    DEF_GENPAT("hamming_demo");
-  else
-    DEF_GENPAT("hamming_all");
+  DEF_GENPAT("hamming_all");
 
   // unidade de tempo do arquivo .pat (padrao do genpat = ps)
   SETTUNIT("ns");
@@ -226,60 +216,37 @@ int main(int argc, char *argv[])
   AFFECT("0", "din",   "0x0");
   AFFECT("0", "emask", "0x00");
 
-  if (!demo) {
 
-    // 1) 16 palavras SEM erro: verifica codificacao e decodificacao
-    for (d = 0; d < 16; d++) {
-      sprintf(titulo, "ok_d%X", d);
-      vetor(d, 0x00, 0, titulo);
-    }
+  // 1) 16 palavras SEM erro: verifica codificacao e decodificacao
+  for (d = 0; d < 16; d++) {
+    sprintf(titulo, "ok_d%X", d);
+    vetor(d, 0x00, 0, titulo);
+  }
 
-    // 2) 16 palavras x 8 posicoes de erro SIMPLES (128 vetores)
-    for (d = 0; d < 16; d++) {
-      for (i = 0; i < 8; i++) {
-        emask = 1 << i;
-        sprintf(titulo, "e1_d%X_p%d", d, i + 1);
-        vetor(d, emask, 1, titulo);
-      }
-    }
-
-    // 3) 16 palavras x 28 pares de erro DUPLO (448 vetores)
-    for (d = 0; d < 16; d++) {
-      for (i = 0; i < 8; i++) {
-        for (j = i + 1; j < 8; j++) {
-          emask = (1 << i) | (1 << j);
-          sprintf(titulo, "e2_d%X_p%d_%d", d, i + 1, j + 1);
-          vetor(d, emask, 2, titulo);
-        }
-      }
-    }
-
-    // 4) erro TRIPLO: limitacao do SECDED (parece erro simples)
-    vetor(0x5, 0x07, 3, "e3_d5");
-    vetor(0xA, 0x81, 3, "e3_dA");
-    vetor(0xF, 0x2A, 3, "e3_dF");
-
-  } else {
-
-    // Demonstracao com posicoes ALEATORIAS (semente fixa para poder
-    // reproduzir a figura do relatorio).
-    srand(2026);
-
-    for (i = 0; i < 12; i++) {
-      d = rand() & 0x0F;
-      if (i < 4)
-        emask = 0x00;                          // sem erro
-      else if (i < 8)
-        emask = 1 << (rand() & 7);             // 1 erro em pos. random
-      else {
-        emask = 0;
-        while (__builtin_popcount(emask) != 2) // 2 erros em pos. random
-          emask = (1 << (rand() & 7)) | (1 << (rand() & 7));
-      }
-      sprintf(titulo, "v%d_d%X_e%02X", i, d, emask);
-      vetor(d, emask, __builtin_popcount(emask), titulo);
+  // 2) 16 palavras x 8 posicoes de erro SIMPLES (128 vetores)
+  for (d = 0; d < 16; d++) {
+    for (i = 0; i < 8; i++) {
+      emask = 1 << i;
+      sprintf(titulo, "e1_d%X_p%d", d, i + 1);
+      vetor(d, emask, 1, titulo);
     }
   }
+
+  // 3) 16 palavras x 28 pares de erro DUPLO (448 vetores)
+  for (d = 0; d < 16; d++) {
+    for (i = 0; i < 8; i++) {
+      for (j = i + 1; j < 8; j++) {
+        emask = (1 << i) | (1 << j);
+        sprintf(titulo, "e2_d%X_p%d_%d", d, i + 1, j + 1);
+        vetor(d, emask, 2, titulo);
+      }
+    }
+  }
+
+  // 4) erro TRIPLO: limitacao do SECDED (parece erro simples)
+  vetor(0x5, 0x07, 3, "e3_d5");
+  vetor(0xA, 0x81, 3, "e3_dA");
+  vetor(0xF, 0x2A, 3, "e3_dF");
 
   SAV_GENPAT();
 

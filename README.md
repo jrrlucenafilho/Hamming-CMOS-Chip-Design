@@ -211,10 +211,13 @@ asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
 asimut hamming_top_boog4 hamming_delay hamming_delay_res    # measures t_pd
 
 # 2b) xpat captures and Python plots
-../scripts/pat/make_demo.py hamming_res_zd.pat
-xpat -l hamming_demo          # single error
-xpat -l hamming_demo2         # double error
-../scripts/pat/plot_pat.py hamming_res_zd.pat --from 1940 --to 2090 \
+genpat ../genpat/gen_hamming_demo
+genpat ../genpat/gen_hamming_demo2
+asimut hamming_top_boog4 hamming_demo hamming_demo_res
+asimut hamming_top_boog4 hamming_demo2 hamming_demo2_res
+xpat -l hamming_demo_res      # single error
+xpat -l hamming_demo2_res     # double error
+../scripts/pat/plot_pat.py hamming_demo_res.pat --from 0 --to 250 \
     --signals din emask dout err_single err_double syn \
     --out ../figuras/sim_simples.png
 

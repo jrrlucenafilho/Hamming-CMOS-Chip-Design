@@ -535,7 +535,7 @@ VBE comportamental e VST sintetizado dão o mesmo resultado nos 595
 vetores, o que mostra que a síntese preservou a função.
 
 A Figura~\ref{fig:xpat} é a captura da janela do \texttt{xpat}, aberto
-sobre o resultado da simulação (\texttt{xpat -l hamming\_demo}). É a leitura direta do simulador, sem
+sobre o resultado da simulação (\texttt{xpat -l hamming\_demo\_res}). É a leitura direta do simulador, sem
 pós-processamento. \texttt{din} fica fixo em \texttt{A} e \texttt{emask}
 percorre as oito posições de erro simples, \texttt{syn} acompanha a posição do
 erro (1 a 7), \texttt{dout} permanece \texttt{A} e \texttt{err\_single}
@@ -544,9 +544,9 @@ Python, com eixos de tempo e valores numéricos.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../figuras/xpat_simples.png}
+\includegraphics[width=0.90\textwidth]{../figuras/xpat_simples.png}
 \caption{Janela do \texttt{xpat} com o resultado da simulação
-(\texttt{hamming\_demo.pat}, extraído de \texttt{hamming\_res\_zd.pat}).
+(\texttt{hamming\_demo.pat}, gerado pelo \texttt{genpat} e simulado no \texttt{asimut}).
 Barras violeta são barramentos (valor em hexadecimal, um por padrão). Linhas
 finas são sinais de 1 bit.}
 \label{fig:xpat}
@@ -572,9 +572,9 @@ não o garante.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../figuras/xpat_duplo.png}
+\includegraphics[width=0.90\textwidth]{../figuras/xpat_duplo.png}
 \caption{Janela do \texttt{xpat} para o caso de erro duplo
-(\texttt{hamming\_demo2.pat}). \texttt{emask} percorre pares de posições
+(\texttt{hamming\_demo2.pat}, mesmo caminho). \texttt{emask} percorre pares de posições
 (\texttt{0C}, \texttt{14}, \texttt{24}, \texttt{44}, \texttt{84},
 \texttt{18}, \texttt{28}, \texttt{48}), \texttt{err\_double} em vermelho
 (1), \texttt{err\_single} em ciano (0) e \texttt{dout} assumindo valores
@@ -756,7 +756,7 @@ Mantemos essa versão assumindo uma situação em que +23\% de área não seja u
 Os comandos abaixo reproduzem o fluxo completo (carregar com
 \texttt{source ../alliance/env.sh} ou \texttt{source env.fish}).
 
-\begin{lstlisting}[style=shell]
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize]
 cd build                             # todas as ferramentas gravam no cwd
 rm -f *.vbe                          # o vasy nao sobrescreve .vbe
 cp ../vhdl/*.vhd .                   # o vasy so le .vhd do cwd
@@ -775,13 +775,16 @@ asimut -zd hamming_top_boog4 hamming_all hamming_res_zd
 asimut hamming_top_boog4 hamming_delay hamming_delay_res
 
 # 2b) visualizacao dos padroes (capturas do xpat) e graficos em Python
-../scripts/pat/make_demo.py hamming_res_zd.pat   # gera os .pat das figuras
-xpat -l hamming_demo                             # erro simples
-xpat -l hamming_demo2                            # erro duplo
-../scripts/pat/plot_pat.py hamming_res_zd.pat --from 1940 --to 2090 \
+genpat ../genpat/gen_hamming_demo                 # padrao das figuras
+genpat ../genpat/gen_hamming_demo2
+asimut hamming_top_boog4 hamming_demo hamming_demo_res
+asimut hamming_top_boog4 hamming_demo2 hamming_demo2_res
+xpat -l hamming_demo_res                          # erro simples
+xpat -l hamming_demo2_res                         # erro duplo
+../scripts/pat/plot_pat.py hamming_demo_res.pat --from 0 --to 250 \
     --signals din emask dout err_single err_double syn \
     --out ../figuras/sim_simples.png
-../scripts/pat/plot_pat.py hamming_res_zd.pat --from 8770 --to 8920 \
+../scripts/pat/plot_pat.py hamming_demo2_res.pat --from 0 --to 250 \
     --signals din emask dout err_single err_double syn \
     --out ../figuras/sim_duplo.png
 
@@ -806,7 +809,7 @@ Arquivo & conteúdo \\
 \midrule
 \texttt{vhdl/*.vhd} & descrição VHDL comentada \\
 \texttt{genpat/*.c} & geradores de padrões \\
-\texttt{scripts/pat/} & recortes e gráficos a partir dos arquivos \texttt{.pat} \\
+\texttt{scripts/pat/} & gráficos e medida de atraso a partir dos \texttt{.pat} \\
 \texttt{scripts/timing/} & medida de atraso e caminho crítico \\
 \texttt{figuras/} & figuras deste relatório \\
 \texttt{synth/*.lax} & parâmetros do \texttt{boog} e do \texttt{loon} \\
