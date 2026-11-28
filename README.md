@@ -180,6 +180,7 @@ genpat ../genpat/gen_hamming_pat
 asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
 
 ocp  -v hamming_top_boog4 hamming_top_boog4
+graal -l hamming_top_boog4        # placement, before routing
 nero -v -2 hamming_top_boog4 hamming_top_r
 druc -v hamming_top_r
 lvx vst al hamming_top_boog4 hamming_top_r -a
