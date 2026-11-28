@@ -17,6 +17,8 @@ methods.
 Final project for the Introduction to Microelectronics course (DSC/CI, UFPB).
 The [report](relatorio/relatorio.pdf) has 14 pages and walks through every step.
 
+Huge thanks to the Alliance developers for making the chip design toolchain open-source.
+
 ## What the circuit does
 
 It takes 4 data bits, transmits 8 bits and returns the corrected data when a
