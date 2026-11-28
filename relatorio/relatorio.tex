@@ -46,6 +46,7 @@
   stringstyle=\color{red!70!black},
   numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
   frame=single, rulecolor=\color{gray!40},
+  columns=fullflexible, keepspaces=true,
   breaklines=true, showstringspaces=false,
   extendedchars=true, inputencoding=utf8,
   literate=%
@@ -78,6 +79,7 @@
   basicstyle=\ttfamily\footnotesize,
   commentstyle=\color{vhdlcm}\itshape,
   frame=single, rulecolor=\color{gray!40},
+  columns=fullflexible, keepspaces=true,
   breaklines=true, showstringspaces=false,
 }
 
@@ -595,7 +597,7 @@ ferramentas da Alliance combinam o \texttt{.vst} (lógico) com o \texttt{.ap}
 ocp  -v hamming_top_boog4 hamming_top_boog4    # -> hamming_top_boog4.ap
 nero -v -2 hamming_top_boog4 hamming_top_r     # -> hamming_top_r.ap
 druc -v hamming_top_r                          # DRC  -> .drc vazio
-MBK_OUT_LO=al cougar -v -ar hamming_top_r      # extracao com R e C -> .al
+env MBK_OUT_LO=al cougar -v -ar hamming_top_r  # extracao com R e C -> .al
 lvx vst al hamming_top_boog4 hamming_top_r -a  # LVS
 \end{lstlisting}
 
@@ -732,7 +734,11 @@ Mantemos essa versão assumindo uma situação em que +23\% de área não seja u
 % =====================================================================
 
 Os comandos abaixo reproduzem o fluxo completo (carregar com
-\texttt{source ../alliance/env.sh} ou \texttt{source env.fish}).
+\texttt{source ../alliance/env.sh} ou \texttt{source env.fish}). A forma
+\texttt{VAR=valor comando} não existe no \texttt{fish}, por isso a extração
+de carga aparece como \texttt{env VAR=valor comando}, que vale nos dois
+shells. No \texttt{fish} puro seria \texttt{set -x MBK\_OUT\_LO al} numa
+linha e o \texttt{cougar} na seguinte.
 
 \begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize]
 cd build                             # todas as ferramentas gravam no cwd
@@ -765,7 +771,7 @@ ocp -v hamming_top_boog4 hamming_top_boog4
 graal -l hamming_top_boog4                       # colocacao, antes do roteamento
 nero -v -2 hamming_top_boog4 hamming_top_r
 druc -v hamming_top_r
-MBK_OUT_LO=al cougar -v -ar hamming_top_r
+env MBK_OUT_LO=al cougar -v -ar hamming_top_r
 lvx vst al hamming_top_boog4 hamming_top_r -a
 graal -l hamming_top_r                           # layout no editor simbolico
 
