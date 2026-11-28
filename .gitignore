@@ -5,12 +5,12 @@ relatorio/*.out
 relatorio/*.toc
 relatorio/*.synctex.gz
 
-# copias geradas pelo fluxo (o vasy le .vhd do cwd)
+# copies made by the flow (vasy only reads .vhd from the cwd)
 build/*.vhd
 
 # Python
 __pycache__/
 *.pyc
 
-# sistema
+# system
 .DS_Store

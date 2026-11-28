@@ -1,64 +1,64 @@
-# Hamming (7,4) SECDED em CMOS
+# Hamming (7,4) SECDED in CMOS
 
-![layout do circuito](docs/img/banner.png)
+![circuit layout](docs/img/banner.png)
 
 ![VHDL](https://img.shields.io/badge/VHDL-dataflow-1f6feb?style=flat-square)
 ![Alliance](https://img.shields.io/badge/Alliance-5.0-6e7781?style=flat-square)
-![DRC](https://img.shields.io/badge/DRC-0%20erros-2da44e?style=flat-square)
-![LVS](https://img.shields.io/badge/LVS-id%C3%AAntico-2da44e?style=flat-square)
-![atraso](https://img.shields.io/badge/t_pd-8%2C0%20ns-d29922?style=flat-square)
+![DRC](https://img.shields.io/badge/DRC-clean-2da44e?style=flat-square)
+![LVS](https://img.shields.io/badge/LVS-identical-2da44e?style=flat-square)
+![delay](https://img.shields.io/badge/t_pd-8.0%20ns-d29922?style=flat-square)
 ![fmax](https://img.shields.io/badge/f_max-125%20MHz-d29922?style=flat-square)
 
-Circuito corretor de erros escritos em VHDL, sintetizado na biblioteca `sxlib`,
-roteado e verificado no Alliance 5.0. Do código ao layout com DRC e LVS limpos,
-medindo o atraso do caminho crítico em duas abordagens independentes.
+An error-correcting circuit written in VHDL, synthesized onto the `sxlib` cell
+library, placed, routed and verified in Alliance 5.0. From source to layout with
+a clean DRC and LVS, measuring the critical path delay with two independent
+methods.
 
-Este é o trabalho final da disciplina de Introdução à Microeletrônica
-(DSC/CI, UFPB). O [relatório](relatorio/relatorio.pdf) tem 14 páginas e
-explica cada etapa.
+Final project for the Introduction to Microelectronics course (DSC/CI, UFPB).
+The [report](relatorio/relatorio.pdf) has 14 pages and walks through every step.
 
-## O que o circuito faz
+## What the circuit does
 
-Recebe 4 bits de dado, transmite 8 bits e devolve o dado corrigido quando um
-único bit chega trocado. Detecta, sem corrigir, qualquer combinação de dois
-erros. A posição do erro vai junto, em uma síndrome de 3 bits.
+It takes 4 data bits, transmits 8 bits and returns the corrected data when a
+single bit arrives flipped. It flags, without correcting, any combination of two
+errors. The error position comes along as a 3-bit syndrome.
 
-| situação | `dout` | `err_single` | `err_double` | `syn` |
+| situation | `dout` | `err_single` | `err_double` | `syn` |
 |---|---|---|---|---|
-| sem erro | correto | 0 | 0 | 000 |
-| 1 bit trocado (8 posições) | **corrigido** | 1 | 0 | posição |
-| 2 bits trocados (28 pares) | indefinido | 0 | **1** | ≠ 000 |
-| 3 bits trocados | indefinido | 1 | 0 | — |
+| no error | correct | 0 | 0 | 000 |
+| 1 bit flipped (8 positions) | **corrected** | 1 | 0 | position |
+| 2 bits flipped (28 pairs) | undefined | 0 | **1** | ≠ 000 |
+| 3 bits flipped | undefined | 1 | 0 | — |
 
-O Hamming (7,4) clássico corrige um erro mas não vê dois. O bit extra de
-paridade global (`p0`) resolve isso. Com ele o código é SECDED, *single error
+Classic Hamming (7,4) corrects one error but cannot see two. The extra global
+parity bit (`p0`) fixes that. With it the code is SECDED, *single error
 correction, double error detection*.
 
-## Resultados
+## Results
 
-| grandeza | valor |
+| quantity | value |
 |---|---|
-| células no netlist final | 89 |
-| área de célula | 2 300,4 µm² |
-| núcleo | 51 µm × 54 µm, 83,5 % de ocupação |
-| carga extraída do layout | 10,9 pF |
-| DRC / LVS | 0 erros / *netlists identical* |
-| padrões de teste | 1 191 (595 vetores), 0 erros |
-| `t_pd` do caminho crítico | 8,0 ns (atrasos da biblioteca) |
+| cells in the final netlist | 89 |
+| cell area | 2,300.4 µm² |
+| core | 51 µm × 54 µm, 83.5 % utilization |
+| load extracted from the layout | 10.9 pF |
+| DRC / LVS | 0 errors / *netlists identical* |
+| test patterns | 1,191 (595 vectors), 0 errors |
+| critical path `t_pd` | 8.0 ns (library delays) |
 | `f_max` | 125 MHz |
 
-## Fluxo
+## Flow
 
-![fluxo](docs/img/fluxo.png)
+![flow](docs/img/fluxo.png)
 
-O `boog` mapeia o circuito para a `sxlib`, o `asimut` simula o netlist com os
-atrasos tabelados de cada célula, e o `cougar` extrai a carga do layout
-roteado. Tudo comandado por linha de comando, dentro de `build/`.
+`boog` maps the circuit onto the `sxlib`, `asimut` simulates the netlist with
+the tabulated delay of each cell, and `cougar` extracts the capacitance from the
+routed layout. Everything runs from the command line, inside `build/`.
 
-## Arquitetura
+## Architecture
 
-O codificador calcula três paridades de Hamming e uma paridade global, e monta
-a palavra de 8 bits nas posições 1 a 7 mais o bit global no fim.
+The encoder computes three Hamming parities plus a global parity, then assembles
+the 8-bit word in positions 1 to 7 with the global bit at the end.
 
 ```vhdl
 p1 <= d(0) xor d(1) xor d(3);
@@ -69,10 +69,10 @@ p3 <= d(1) xor d(2) xor d(3);
 p0 <= d(0) xor d(1) xor d(2) xor d(3) xor p1 xor p2 xor p3;
 ```
 
-O decodificador recalcula a síndrome, decodifica as 7 posições em sinais
-*one-hot* e aplica a correção só quando a paridade recebida é ímpar. Num erro
-duplo a síndrome aponta para uma posição qualquer, e corrigir ali seria pior
-que não fazer nada.
+The decoder recomputes the syndrome, turns the 7 positions into one-hot signals
+and applies the correction only when the received parity is odd. On a double
+error the syndrome points at an arbitrary position, and flipping that bit would
+be worse than leaving the word alone.
 
 ```vhdl
 s(0) <= r(0) xor r(2) xor r(4) xor r(6);
@@ -82,97 +82,95 @@ s(2) <= r(3) xor r(4) xor r(5) xor r(6);
 rc(0) <= r(0) xor (f0 and par);
 ```
 
-O projeto usa **uma única entidade**, sem componentes. O `vasy` não achata a
-hierarquia, e o `boog` consome o `.vbe` do circuito inteiro. Uma entidade
-plana é o caminho direto para que o otimizador enxergue o cone completo,
-inclusive a paridade que atravessa a fronteira entre codificador e
-decodificador.
+The project uses a **single entity**, no components. `vasy` does not flatten
+hierarchy, and `boog` consumes a `.vbe` for the whole circuit. A flat entity is
+the direct path for the optimizer to see the full cone, including the parity
+that crosses the encoder/decoder boundary.
 
-## Verificação
+## Verification
 
-O gerador de padrões calcula em C as mesmas equações do VHDL, de forma
-independente do circuito. São 595 vetores, 1 191 padrões contando as
-transições, cobrindo todas as 16 palavras de dado e todas as posições de erro
-simples e duplo.
+The pattern generator computes the same equations in C, independently of the
+circuit. That gives 595 vectors, 1,191 patterns counting transitions, covering
+all 16 data words and every single and double error position.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/xpat_simples.png" alt="erro simples"></td>
-<td width="50%"><img src="docs/img/xpat_duplo.png" alt="erro duplo"></td>
+<td width="50%"><img src="docs/img/xpat_simples.png" alt="single error"></td>
+<td width="50%"><img src="docs/img/xpat_duplo.png" alt="double error"></td>
 </tr>
 <tr>
-<td align="center"><em>erro simples, corrigido</em></td>
-<td align="center"><em>erro duplo, detectado</em></td>
+<td align="center"><em>single error, corrected</em></td>
+<td align="center"><em>double error, detected</em></td>
 </tr>
 </table>
 
-As mesmas janelas, redesenhadas a partir do arquivo de resultado do `asimut`:
+The same windows, redrawn from the `asimut` result file:
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/sim_simples.png" alt="simulação de erro simples"></td>
-<td width="50%"><img src="docs/img/sim_duplo.png" alt="simulação de erro duplo"></td>
+<td width="50%"><img src="docs/img/sim_simples.png" alt="single error simulation"></td>
+<td width="50%"><img src="docs/img/sim_duplo.png" alt="double error simulation"></td>
 </tr>
 </table>
 
-As quatro configurações de simulação dão 0 erros nos 1 191 padrões, do VHDL
-comportamental ao netlist com os atrasos tabelados.
+All four simulation setups report 0 errors over the 1,191 patterns, from the
+behavioural VHDL down to the netlist with tabulated delays.
 
 ## Layout
 
-<img src="docs/img/graal_layout.png" width="720" alt="layout no graal">
+<img src="docs/img/graal_layout.png" width="720" alt="layout in graal">
 
-O roteamento passa por `ocp` e `nero`, a verificação por `druc` (DRC) e `lvx`
-(LVS), e a extração de carga por `cougar`. O LVS compara o netlist sintetizado
-com o layout extraído e conclui *netlists are identical*, com 89 instâncias e
-465 conectores.
+Routing goes through `ocp` and `nero`, checking through `druc` (DRC) and `lvx`
+(LVS), and load extraction through `cougar`. LVS compares the synthesized netlist
+with the extracted layout and reports *netlists are identical*, with 89 instances
+and 465 connectors.
 
-Além das 89 células lógicas, o `.ap` traz 66 células de preenchimento
-(60 `tie_x0` e 6 `rowend_x0`, 454 µm²) e 36 conectores, que completam as linhas
-sem função lógica.
+Besides the 89 logic cells, the `.ap` holds 66 fill cells (60 `tie_x0` and 6
+`rowend_x0`, 454 µm²) and 36 connectors, which complete the rows without any
+logic function.
 
-## Temporização
+## Timing
 
-<img src="docs/img/esquematico.png" width="360" alt="esquemático do netlist sintetizado">
+<img src="docs/img/esquematico.png" width="360" alt="schematic of the synthesized netlist">
 
-O caminho crítico tem oito portas, todas XOR menos uma XNOR e uma NOR.
+The critical path has eight gates, all XOR except one XNOR and one NOR.
 
 ```
-xr2_x1 (canal, emask(5) → r(5))
-  → 4 × xr2_x1 (paridade)
+xr2_x1 (channel, emask(5) → r(5))
+  → 4 × xr2_x1 (parity)
   → nxr2_x1 (not_par)
   → no2_x1 (f6 ∧ par)
   → xr2_x1 (dout(3))
 ```
 
-A soma dos atrasos tabelados dá 8 000 ps, o mesmo valor que o `asimut` mede
-com os sinais de saída em *spy*.
+The tabulated delays add up to 8,000 ps, the same value `asimut` measures with
+the outputs declared as spy signals.
 
-| método | modelo | `t_pd` | `f_max` |
+| method | model | `t_pd` | `f_max` |
 |---|---|---|---|
-| `boog` (estimativa) | interno, simplificado | 3,34 ns | 300 MHz |
-| `asimut` | atrasos tabelados da `sxlib` | **8,00 ns** | **125 MHz** |
+| `boog` (estimate) | internal, simplified | 3.34 ns | 300 MHz |
+| `asimut` | tabulated `sxlib` delays | **8.00 ns** | **125 MHz** |
 
-O número conservador é o da biblioteca. É o que o Alliance usa e o que vale
-para uma interface real.
+The conservative number is the library one. It is what Alliance uses and what
+holds for a real interface.
 
-## Estrutura do repositório
+## Repository layout
 
 ```
-vhdl/       os 3 arquivos VHDL, comentados
-genpat/     geradores de padrões em C
-synth/      parâmetros do boog e do loon (.lax)
-scripts/    análise dos .pat e do caminho crítico
-figuras/    figuras do relatório
-docs/img/   imagens deste README
-relatorio/  fonte LaTeX e PDF
-build/      artefatos do fluxo (.vbe, .vst, .ap, .pat)
+vhdl/       the 3 VHDL files, commented
+genpat/     pattern generators in C
+synth/      boog and loon parameters (.lax)
+scripts/    .pat analysis and critical path
+figuras/    report figures
+docs/img/   images used in this README
+relatorio/  LaTeX source and PDF
+build/      flow artifacts (.vbe, .vst, .ap, .pat)
 ```
 
-## Como reproduzir
+## How to reproduce
 
-As ferramentas do Alliance leem e gravam no diretório atual, então o fluxo
-roda dentro de `build/`.
+The Alliance tools read and write in the current directory, so the flow runs
+inside `build/`.
 
 ```bash
 source ../alliance/env.sh
@@ -184,7 +182,7 @@ boom -A -d 100 hamming_top hamming_top_boom
 boog hamming_top_boom hamming_top_boog4 hamming_top
 
 genpat ../genpat/gen_hamming_pat
-asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 erros
+asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
 
 ocp  -v hamming_top_boog4 hamming_top_boog4
 nero -v -2 hamming_top_boog4 hamming_top_r
@@ -193,46 +191,45 @@ lvx vst al hamming_top_boog4 hamming_top_r -a
 ```
 
 <details>
-<summary>Sequência completa, com figuras e medição de atraso</summary>
+<summary>Full sequence, with figures and delay measurement</summary>
 
 ```bash
-# 1) sintese (o boog le o .lax com o nome dado no ultimo argumento)
+# 1) synthesis (boog reads the .lax named in the last argument)
 vasy -V -I vhd -a hamming_top
 boom -A -d 100 hamming_top hamming_top_boom
-boog hamming_top_boom hamming_top_boog4 hamming_top        # modo atraso (#M{4})
-loon hamming_top_boog4 hamming_top_loon                    # opcional, piorou
+boog hamming_top_boom hamming_top_boog4 hamming_top        # delay mode (#M{4})
+loon hamming_top_boog4 hamming_top_loon                    # optional, made it worse
 
-# 2) padroes de teste e simulacao
+# 2) test patterns and simulation
 genpat ../genpat/gen_hamming_pat && genpat ../genpat/gen_hamming_delay
-asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 erros
-asimut hamming_top_boog4 hamming_delay hamming_delay_res    # mede t_pd
+asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
+asimut hamming_top_boog4 hamming_delay hamming_delay_res    # measures t_pd
 
-# 2b) capturas do xpat e graficos em Python
+# 2b) xpat captures and Python plots
 ../scripts/pat/make_demo.py hamming_res_zd.pat
-xpat -l hamming_demo          # erro simples
-xpat -l hamming_demo2         # erro duplo
+xpat -l hamming_demo          # single error
+xpat -l hamming_demo2         # double error
 ../scripts/pat/plot_pat.py hamming_res_zd.pat --from 1940 --to 2090 \
     --signals din emask dout err_single err_double syn \
     --out ../figuras/sim_simples.png
 
-# 3) layout fisico, DRC, LVS e extracao de carga
+# 3) physical layout, DRC, LVS and load extraction
 MBK_OUT_LO=al cougar -v -ar hamming_top_r
-graal -l hamming_top_r        # layout no editor simbolico
+graal -l hamming_top_r        # layout in the symbolic editor
 
-# 4) temporizacao
+# 4) timing
 ../scripts/pat/measure_tpd.py hamming_delay_res.pat
 ../scripts/timing/critical_path.py hamming_top_boog4.vst
 ```
 
 </details>
 
-## Relatório
+## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 14 páginas, em
-português, com as decisões de projeto, as medições e as listagens do fluxo.
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 14 pages, in Portuguese,
+with the design decisions, the measurements and the flow listings.
 
-## Ambiente
+## Environment
 
-Alliance 5.0 compilado do código-fonte (o pacote atual precisa de
-`-std=gnu11` no gcc 16). A biblioteca de células é a `sxlib`, com tensão
-nominal de 5 V.
+Alliance 5.0 built from source (the current tree needs `-std=gnu11` under
+gcc 16). The cell library is `sxlib`, with a 5 V nominal supply.
