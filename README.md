@@ -115,12 +115,12 @@ As mesmas janelas, redesenhadas a partir do arquivo de resultado do `asimut`:
 </tr>
 </table>
 
-Os quatro modos de atraso do `asimut` (zero, fixo e tabelado) dão 0 erros nos
-1 191 padrões.
+As quatro configurações de simulação dão 0 erros nos 1 191 padrões, do VHDL
+comportamental ao netlist com os atrasos tabelados.
 
 ## Layout
 
-![layout no graal](docs/img/graal_layout.png)
+<img src="docs/img/graal_layout.png" width="720" alt="layout no graal">
 
 O roteamento passa por `ocp` e `nero`, a verificação por `druc` (DRC) e `lvx`
 (LVS), e a extração de carga por `cougar`. O LVS compara o netlist sintetizado
@@ -133,7 +133,7 @@ sem função lógica.
 
 ## Temporização
 
-![esquemático](docs/img/esquematico.png)
+<img src="docs/img/esquematico.png" width="360" alt="esquemático do netlist sintetizado">
 
 O caminho crítico tem oito portas, todas XOR menos uma XNOR e uma NOR.
 
