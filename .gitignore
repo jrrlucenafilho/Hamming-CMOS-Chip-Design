@@ -5,8 +5,13 @@ relatorio/*.out
 relatorio/*.toc
 relatorio/*.synctex.gz
 
-# copies made by the flow (vasy only reads .vhd from the cwd)
+# copies made by the flow (vasy only reads .vhd from the cwd,
+# and the .lax files are copied from synth/)
 build/*.vhd
+build/*.lax
+
+# byproducts of the physical checks
+build/*.cif
 
 # Python
 __pycache__/

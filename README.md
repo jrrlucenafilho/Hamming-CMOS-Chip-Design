@@ -15,7 +15,7 @@ a clean DRC and LVS, measuring the critical path delay with two independent
 methods.
 
 Final project for the Introduction to Microelectronics course (DSC/CI, UFPB).
-The [report](relatorio/relatorio.pdf) has 15 pages and walks through every step.
+The [report](relatorio/relatorio.pdf) has 14 pages and walks through every step.
 
 Huge thanks to the Alliance developers for making the chip design toolchain open-source.
 
@@ -163,7 +163,8 @@ build/      flow artifacts (.vbe, .vst, .ap, .pat)
 ## How to reproduce
 
 The Alliance tools read and write in the current directory, so the flow runs
-inside `build/`.
+inside `build/`. The commands are for `sh`. Fish has no `VAR=value command`
+form, so the load extraction uses `env VAR=value command`, which works in both.
 
 ```bash
 source ../alliance/env.sh
@@ -211,7 +212,7 @@ xpat -l hamming_demo_res      # single error
 xpat -l hamming_demo2_res     # double error
 
 # 3) physical layout, DRC, LVS and load extraction
-MBK_OUT_LO=al cougar -v -ar hamming_top_r
+env MBK_OUT_LO=al cougar -v -ar hamming_top_r
 graal -l hamming_top_r        # layout in the symbolic editor
 
 # 4) timing
@@ -223,7 +224,7 @@ graal -l hamming_top_r        # layout in the symbolic editor
 
 ## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 15 pages, in Portuguese,
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 14 pages, in Portuguese,
 with the design decisions, the measurements and the flow listings.
 
 ## Environment

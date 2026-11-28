@@ -513,10 +513,6 @@ asimut -fd 1 hamming_top_boog4 hamming_all hamming_res_fd
 asimut hamming_top_boog4 hamming_all hamming_res_real
 \end{lstlisting}
 
-O \texttt{VH\_MAXERR} foi elevado para \num{2000} durante a depuração, porque o
-padrão de \num{10} erros (valor de fábrica) interrompe a simulação antes de
-mostrar o conjunto das divergências.
-
 \begin{table}[H]
 \centering
 \caption{Resultado das simulações (arquivo com 1191 padrões).}
@@ -537,8 +533,8 @@ VBE comportamental e VST sintetizado dão o mesmo resultado nos 595
 vetores, o que mostra que a síntese preservou a função.
 
 A Figura~\ref{fig:xpat} é a captura da janela do \texttt{xpat}, aberto
-sobre o resultado da simulação (\texttt{xpat -l hamming\_demo\_res}). É a leitura direta do simulador, sem
-pós-processamento. \texttt{din} fica fixo em \texttt{A} e \texttt{emask}
+sobre o resultado da simulação (\texttt{xpat -l hamming\_demo\_res}). É a leitura direta do simulador.
+\texttt{din} fica fixo em \texttt{A} e \texttt{emask}
 percorre as oito posições de erro simples, \texttt{syn} acompanha a posição do
 erro (1 a 7), \texttt{dout} permanece \texttt{A} e \texttt{err\_single}
 fica em 1.
@@ -786,7 +782,7 @@ graal -l hamming_top_r                           # layout no editor simbolico
 \toprule
 Arquivo & conteúdo \\
 \midrule
-\texttt{vhdl/*.vhd} & descrição VHDL comentada \\
+\texttt{vhdl/*.vhd} & descrição VHDL \\
 \texttt{genpat/*.c} & geradores de padrões \\
 \texttt{scripts/pat/} & medida de atraso a partir dos \texttt{.pat} \\
 \texttt{scripts/timing/} & caminho crítico \\
