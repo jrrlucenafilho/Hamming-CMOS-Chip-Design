@@ -1,0 +1,16 @@
+# LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.synctex.gz
+
+# copias geradas pelo fluxo (o vasy le .vhd do cwd)
+build/*.vhd
+
+# Python
+__pycache__/
+*.pyc
+
+# sistema
+.DS_Store

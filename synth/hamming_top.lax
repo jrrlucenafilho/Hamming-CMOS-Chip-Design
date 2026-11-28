@@ -1,0 +1,7 @@
+##
+## hamming_top.lax - parametros de sintese (boog / loon)
+##   #M{4} = modo atraso minimo   (0=area, 2=50/50, 4=atraso)
+##   #L{5} = esforco maximo de otimizacao
+##
+#M{4}
+#L{5}
