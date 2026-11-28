@@ -435,6 +435,16 @@ Célula & quantidade & área total (\si{\micro\meter\squared}) \\
 \end{tabular}
 \end{table}
 
+O esquemático da Figura~\ref{fig:esquematico} é a janela do \texttt{xsch}
+aberta com \texttt{xsch -l hamming\_top\_boog4}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{../figuras/esquematico.png}
+\caption{Esquemático do netlist sintetizado no \texttt{xsch}.}
+\label{fig:esquematico}
+\end{figure}
+
 \subsection{Caminho crítico}
 
 O \texttt{boog} calcula o caminho mais longo ao final do mapeamento, com o
@@ -453,12 +463,6 @@ porta, sem carga e sem transição de entrada, então o número serve para compa
 variantes de síntese. É, ainda assim, o único valor de atraso que o fluxo do
 Alliance entrega sozinho.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.60\textwidth]{../figuras/esquematico.png}
-\caption{Esquemático do netlist sintetizado no \texttt{xsch}.}
-\label{fig:esquematico}
-\end{figure}
 
 % =====================================================================
 \section{Verificação funcional}
