@@ -153,7 +153,7 @@ holds for a real interface.
 vhdl/       the 3 VHDL files, commented
 genpat/     pattern generators in C
 synth/      boog and loon parameters (.lax)
-scripts/    .pat analysis and critical path
+scripts/    delay measurement and critical path
 figuras/    report figures
 docs/img/   images used in this README
 relatorio/  LaTeX source and PDF
@@ -201,7 +201,7 @@ genpat ../genpat/gen_hamming_delay
 asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
 asimut hamming_top_boog4 hamming_delay hamming_delay_res    # measures t_pd
 
-# 2b) xpat captures and Python plots
+# 2b) figure patterns and xpat captures
 genpat ../genpat/gen_hamming_demo
 genpat ../genpat/gen_hamming_demo2
 asimut hamming_top_boog4 hamming_demo hamming_demo_res
