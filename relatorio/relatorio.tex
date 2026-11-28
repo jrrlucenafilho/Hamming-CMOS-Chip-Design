@@ -667,7 +667,21 @@ asimut hamming_top_boog4 hamming_delay hamming_delay_res
 
 O valor bate com a soma estática da
 Seção~\ref{sec:sintese} (\SI{8.0}{\nano\second}), com o último evento sempre
-em \texttt{err\_single}/\texttt{err\_double} ou \texttt{dout}.
+em \texttt{err\_single}/\texttt{err\_double} ou \texttt{dout}. O pior caso
+está escrito no próprio arquivo de resultado, e a conta é uma subtração.
+
+\begin{lstlisting}[style=shell,caption={As duas linhas do pior caso em \texttt{hamming\_delay\_res.pat}.}]
+<  2300000 ps>                  : 1  0  6  40  ...   <- troca da entrada
+<  2308000 ps>spy30             : 1  0  6  40  ...   <- ultimo evento
+\end{lstlisting}
+
+A primeira linha não tem rótulo, é o padrão aplicado em \SI{2300}{\nano\second}.
+A segunda traz o rótulo do evento observado, o último antes da transição
+seguinte. A diferença entre as duas,
+\texttt{2308000} $-$ \texttt{2300000} = \SI{8000}{\pico\second}, é o atraso. O
+script \texttt{measure\_tpd.py} percorre as 40 transições e fica com a maior
+diferença. Ele é conveniência, não a fonte: o número está no arquivo, e a
+subtração se confere sem ele.
 
 \subsection{Comparação e frequência máxima}
 

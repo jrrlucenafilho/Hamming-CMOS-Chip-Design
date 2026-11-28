@@ -145,7 +145,10 @@ the outputs declared as spy signals.
 | `asimut` | tabulated `sxlib` delays | **8.00 ns** | **125 MHz** |
 
 The conservative number is the library one. It is what Alliance uses and what
-holds for a real interface.
+holds for a real interface. The 8.00 ns is the difference between the input
+change and the last output event written by `asimut` in
+`hamming_delay_res.pat`. `measure_tpd.py` only automates that subtraction, so
+the number can be checked by hand.
 
 ## Repository layout
 
