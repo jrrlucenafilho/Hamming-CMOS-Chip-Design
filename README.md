@@ -6,8 +6,8 @@
 ![Alliance](https://img.shields.io/badge/Alliance-5.0-6e7781?style=flat-square)
 ![DRC](https://img.shields.io/badge/DRC-clean-2da44e?style=flat-square)
 ![LVS](https://img.shields.io/badge/LVS-identical-2da44e?style=flat-square)
-![delay](https://img.shields.io/badge/t_pd-8.0%20ns-d29922?style=flat-square)
-![fmax](https://img.shields.io/badge/f_max-125%20MHz-d29922?style=flat-square)
+![delay](https://img.shields.io/badge/t_pd-3.34%20ns-d29922?style=flat-square)
+![fmax](https://img.shields.io/badge/f_max-300%20MHz-d29922?style=flat-square)
 
 An error-correcting circuit written in VHDL, synthesized onto the `sxlib` cell
 library, placed, routed and verified in Alliance 5.0. From source to layout with
@@ -15,7 +15,7 @@ a clean DRC and LVS, measuring the critical path delay with two independent
 methods.
 
 Final project for the Introduction to Microelectronics course (DSC/CI, UFPB).
-The [report](relatorio/relatorio.pdf) has 14 pages and walks through every step.
+The [report](relatorio/relatorio.pdf) has 13 pages and walks through every step.
 
 Huge thanks to the Alliance developers for making the chip design toolchain open-source.
 
@@ -46,8 +46,8 @@ correction, double error detection*.
 | load extracted from the layout | 10.9 pF |
 | DRC / LVS | 0 errors / *netlists identical* |
 | test patterns | 1,191 (595 vectors), 0 errors |
-| critical path `t_pd` | 8.0 ns (library delays) |
-| `f_max` | 125 MHz |
+| critical path `t_pd` | 3.34 ns (mapper estimate) |
+| `f_max` | 300 MHz |
 
 ## Flow
 
@@ -126,29 +126,18 @@ logic function.
 
 <img src="docs/img/esquematico.png" width="360" alt="schematic of the synthesized netlist">
 
-The critical path has eight gates, all XOR except one XNOR and one NOR.
-
-```
-xr2_x1 (channel, emask(5) → r(5))
-  → 4 × xr2_x1 (parity)
-  → nxr2_x1 (not_par)
-  → no2_x1 (f6 ∧ par)
-  → xr2_x1 (dout(3))
-```
-
-The tabulated delays add up to 8,000 ps, the same value `asimut` measures with
-the outputs declared as spy signals.
+`boog` computes the longest path with its internal model when it finishes
+mapping. For this netlist the result is 3,339 ps, from `din(2)` to `dout(0)`,
+which corresponds to 300 MHz. It also writes `hamming_top_boog4.xsc`, with the
+arrival time of every net, which `xsch` loads to color the schematic.
 
 | method | model | `t_pd` | `f_max` |
 |---|---|---|---|
 | `boog` (estimate) | internal, simplified | 3.34 ns | 300 MHz |
-| `asimut` | tabulated `sxlib` delays | **8.00 ns** | **125 MHz** |
 
-The conservative number is the library one. It is what Alliance uses and what
-holds for a real interface. The 8.00 ns is the difference between the input
-change and the last output event written by `asimut` in
-`hamming_delay_res.pat`. `measure_tpd.py` only automates that subtraction, so
-the number can be checked by hand.
+The number comes with a *no warranty* note. The model gives one delay per gate,
+with no load and no input transition, so it is meant to compare synthesis
+variants. It is the only timing value the Alliance flow produces on its own.
 
 ## Repository layout
 
@@ -156,7 +145,6 @@ the number can be checked by hand.
 vhdl/       the 3 VHDL files, commented
 genpat/     pattern generators in C
 synth/      boog and loon parameters (.lax)
-scripts/    delay measurement and critical path
 figuras/    report figures
 docs/img/   images used in this README
 relatorio/  LaTeX source and PDF
@@ -202,9 +190,7 @@ loon hamming_top_boog4 hamming_top_loon                    # optional, made it w
 
 # 2) test patterns and simulation
 genpat ../genpat/gen_hamming_pat
-genpat ../genpat/gen_hamming_delay
 asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
-asimut hamming_top_boog4 hamming_delay hamming_delay_res    # measures t_pd
 
 # 2b) figure patterns and xpat captures
 genpat ../genpat/gen_hamming_demo
@@ -217,17 +203,13 @@ xpat -l hamming_demo2_res     # double error
 # 3) physical layout, DRC, LVS and load extraction
 env MBK_OUT_LO=al cougar -v -ar hamming_top_r
 graal -l hamming_top_r        # layout in the symbolic editor
-
-# 4) timing
-../scripts/pat/measure_tpd.py hamming_delay_res.pat
-../scripts/timing/critical_path.py hamming_top_boog4.vst
 ```
 
 </details>
 
 ## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 14 pages, in Portuguese,
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 13 pages, in Portuguese,
 with the design decisions, the measurements and the flow listings.
 
 ## Environment

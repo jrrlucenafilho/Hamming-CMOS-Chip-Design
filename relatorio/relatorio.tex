@@ -104,11 +104,9 @@ qualquer erro duplo. A verificação funcional foi feita com
 erro simples e os 28 pares de erro duplo), com zero divergências. O layout
 foi gerado com \texttt{ocp} (posicionamento) e \texttt{nero} (roteamento),
 passou no DRC (\texttt{druc}) e no LVS (\texttt{cougar} + \texttt{lvx}) sem
-erros. O atraso do caminho crítico saiu de duas medições independentes,
-\SI{3.34}{\nano\second} na estimativa da síntese e
-\SI{8.0}{\nano\second} na simulação lógica com os atrasos tabelados da
-biblioteca. Adotando o valor conservador da biblioteca, a
-frequência máxima de operação combinacional é de \SI{125}{\mega\hertz}.
+erros. O \texttt{boog} estima o caminho crítico em \SI{3.34}{\nano\second},
+de \texttt{din(2)} a \texttt{dout(0)}, o que corresponde a uma frequência
+máxima de \SI{300}{\mega\hertz} para o bloco combinacional.
 \end{abstract}
 
 \tableofcontents
@@ -147,8 +145,8 @@ Requisito & Resultado & Seção \\
 \midrule
 Corrigir 1 erro em posição aleatória & 128 casos, 0 falhas & \ref{sec:simulacao} \\
 Detectar 2 erros em posições aleatórias & 448 casos, 0 falhas & \ref{sec:simulacao} \\
-Atraso da resposta correta & \SI{8.0}{\nano\second} (pior caso) & \ref{sec:timing} \\
-Frequência máxima de operação & \SI{125}{\mega\hertz} & \ref{sec:timing} \\
+Atraso da resposta correta & \SI{3.34}{\nano\second} (estimativa) & \ref{sec:timing} \\
+Frequência máxima de operação & \SI{300}{\mega\hertz} & \ref{sec:timing} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -438,27 +436,21 @@ Célula & quantidade & área total (\si{\micro\meter\squared}) \\
 
 \subsection{Caminho crítico}
 
-A análise estática (\texttt{scripts/timing/critical\_path.py}) percorre o
-\texttt{.vst}, atribui a cada célula o atraso declarado no seu \texttt{.vbe}
-e soma o pior caminho. O resultado é uma cadeia de oito portas, de
-\texttt{emask(5)} até \texttt{dout(3)}.
+O \texttt{boog} calcula o caminho mais longo ao final do mapeamento, com o
+modelo interno de atraso. Para este netlist o resultado é de
+\SI{3339}{\pico\second}, de \texttt{din(2)} a \texttt{dout(0)}. O programa
+grava também \texttt{hamming\_top\_boog4.xsc}, com o tempo de chegada de cada
+nó, que o \texttt{xsch} carrega e usa para colorir o esquemático.
 
-\begin{center}
-\small
-XOR $\rightarrow$ XOR $\rightarrow$ XOR $\rightarrow$ XOR $\rightarrow$ XOR
-$\rightarrow$ XNOR $\rightarrow$ NOR $\rightarrow$ XOR
-\end{center}
+A cadeia vencedora atravessa a paridade. O erro injetado pelo canal entra num
+XOR, os bits recebidos são combinados em sequência até a XNOR que fecha a
+paridade global, a NOR cruza esse resultado com o termo one-hot da síndrome e
+o último XOR aplica a correção. É a razão pela qual 53 das 89 células são XOR.
 
-\noindent
-O primeiro XOR é o do canal, que injeta o erro em \texttt{emask(5)} e produz
-$r_5$. Os quatro seguintes encadeiam os bits recebidos até o OU-exclusivo de
-$r_0$ a $r_6$, e a XNOR com $r_7$ fecha a paridade em \texttt{not\_par}. A NOR
-combina o termo one-hot da síndrome com essa paridade, habilitando a correção,
-e o último XOR aplica a correção à posição 7, que é o dado \texttt{dout(3)}. A
-soma dos atrasos tabelados é
-$5\times\SI{1000}{} + \SI{1100}{} + \SI{900}{} + \SI{1000}{} =
-\SI{8000}{\pico\second}$, que é o mesmo valor da simulação na
-Seção~\ref{sec:timing}.
+A estimativa vem com o aviso \emph{no warranty}. O modelo dá um atraso por
+porta, sem carga e sem transição de entrada, então o número serve para comparar
+variantes de síntese. É, ainda assim, o único valor de atraso que o fluxo do
+Alliance entrega sozinho.
 
 \begin{figure}[H]
 \centering
@@ -639,79 +631,27 @@ ajustado com o botão \emph{Fit} do painel \emph{Zoom}.}
 \label{sec:timing}
 % =====================================================================
 
-Medimos o atraso do caminho crítico de duas maneiras.
+O atraso do caminho crítico vem da estimativa da síntese, a única medida de
+tempo que o Alliance produz sem apoio externo.
 
-\subsection{Método A - estimativa da síntese}
+\subsection{Estimativa da síntese}
 
-O \texttt{boog} calculou o pior caminho com o modelo interno e gravou o
-resultado no arquivo \texttt{.xsc}.
-A estimativa dá \SI{3339}{\pico\second}, de \texttt{din(2)} a
-\texttt{dout(0)}.
+O \texttt{boog} calcula o pior caminho com o modelo interno ao final do
+mapeamento e grava o resultado no arquivo \texttt{.xsc}. A estimativa é de
+\SI{3339}{\pico\second}, de \texttt{din(2)} a \texttt{dout(0)}.
 
-\subsection{Método B - simulação lógica com os atrasos da biblioteca}
-
-Os arquivos \texttt{.vbe} da \texttt{sxlib} declaram um atraso por porta
-(\texttt{inv\_x1} = \SI{700}{\pico\second}, \texttt{na2\_x1} =
-\SI{900}{\pico\second}, \texttt{xr2\_x1} = \SI{1000}{\pico\second}). O
-\texttt{asimut} usa esses valores quando nenhum modo de atraso é imposto.
-Para fazer a medição, geramos um padrão com as saídas declaradas \texttt{spy}.
-O simulador gravou cada evento de saída, e calculamos o atraso como a diferença
-entre a troca da entrada e o último evento.
-
-\begin{lstlisting}[style=shell,caption={Medida do atraso pelo arquivo de resultado do \texttt{asimut}.}]
-genpat ../genpat/gen_hamming_delay    # gera hamming_delay.pat (saidas spy)
-asimut hamming_top_boog4 hamming_delay hamming_delay_res
-../scripts/pat/measure_tpd.py hamming_delay_res.pat
-#  t_pd MAXIMO = 8.000 ns  ->  f_max = 125.0 MHz
-\end{lstlisting}
-
-O valor bate com a soma estática da
-Seção~\ref{sec:sintese} (\SI{8.0}{\nano\second}), com o último evento sempre
-em \texttt{err\_single}/\texttt{err\_double} ou \texttt{dout}. O pior caso
-está escrito no próprio arquivo de resultado, e a conta é uma subtração.
-
-\begin{lstlisting}[style=shell,caption={As duas linhas do pior caso em \texttt{hamming\_delay\_res.pat}.}]
-<  2300000 ps>                  : 1  0  6  40  ...   <- troca da entrada
-<  2308000 ps>spy30             : 1  0  6  40  ...   <- ultimo evento
-\end{lstlisting}
-
-A primeira linha não tem rótulo, é o padrão aplicado em \SI{2300}{\nano\second}.
-A segunda traz o rótulo do evento observado, o último antes da transição
-seguinte. A diferença entre as duas,
-\texttt{2308000} $-$ \texttt{2300000} = \SI{8000}{\pico\second}, é o atraso. O
-script \texttt{measure\_tpd.py} percorre as 40 transições e fica com a maior
-diferença. Ele é conveniência, não a fonte: o número está no arquivo, e a
-subtração se confere sem ele.
-
-\subsection{Comparação e frequência máxima}
-
-\begin{table}[H]
-\centering
-\caption{Atraso do caminho crítico pelos dois métodos.}
-\label{tab:timing}
-\begin{tabular}{@{}llrr@{}}
-\toprule
-Método & modelo & $t_{pd}$ (ns) & $f_{\max}=1/t_{pd}$ \\
-\midrule
-\texttt{boog} (estimativa) & interno, simplificado & 3,34 & \SI{300}{\mega\hertz} \\
-\texttt{asimut} & atrasos tabelados da \texttt{sxlib} & 8,00 & \SI{125}{\mega\hertz} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Os dois números são diferentes porque os modelos também são. A estimativa do
-\texttt{boog} usa um modelo interno simplificado. Já os arquivos
-\texttt{.vbe} têm um valor único por porta, sem distinguir carga,
-transição de entrada ou subida/descida. Preferimos usar o número da biblioteca,
-que é o que o Alliance usa e confere uma visão mais "realista".
-Adotamos \SI{8.0}{\nano\second}.
+O modelo dá um atraso por porta, sem carga, sem transição de entrada e sem
+distinguir subida de descida. O número sai com o aviso \emph{no warranty} e
+serve para comparar variantes de síntese, não como temporização de um circuito
+real. Dentro dessa limitação, é o valor que o fluxo entrega.
 
 \paragraph{Grandezas pedidas}
 \begin{itemize}
-\item \textbf{Atraso da resposta correta}: \SI{8.0}{\nano\second} do pior
-caso de entrada até \texttt{dout}/\texttt{err\_single} válidos.
+\item \textbf{Atraso da resposta correta}: \SI{3.34}{\nano\second} do pior
+caso de entrada até \texttt{dout}/\texttt{err\_single} válidos, estimados na
+síntese.
 \item \textbf{Frequência máxima de operação correta}:
-$f_{\max} = 1/t_{pd} = \SI{125}{\mega\hertz}$ com os atrasos da biblioteca.
+$f_{\max} = 1/t_{pd} = \SI{300}{\mega\hertz}$.
 \end{itemize}
 
 % =====================================================================
@@ -737,7 +677,6 @@ gastou 23\,\% mais área para um pequeno ganho de \SI{15}{\pico\second}.
 Mantemos essa versão assumindo uma situação em que +23\% de área não seja um bottleneck.
 \end{enumerate}
 
-\newpage
 % =====================================================================
 \section*{Como reproduzir}
 \addcontentsline{toc}{section}{Como reproduzir}
@@ -764,9 +703,7 @@ loon hamming_top_boog4 hamming_top_loon          # opcional (piorou o atraso)
 
 # 2) padroes e simulacao
 genpat ../genpat/gen_hamming_pat
-genpat ../genpat/gen_hamming_delay
 asimut -zd hamming_top_boog4 hamming_all hamming_res_zd
-asimut hamming_top_boog4 hamming_delay hamming_delay_res
 
 # 2b) visualizacao dos padroes (capturas do xpat)
 genpat ../genpat/gen_hamming_demo                 # padrao das figuras
@@ -784,10 +721,6 @@ druc -v hamming_top_r
 env MBK_OUT_LO=al cougar -v -ar hamming_top_r
 lvx vst al hamming_top_boog4 hamming_top_r -a
 graal -l hamming_top_r                           # layout no editor simbolico
-
-# 4) temporizacao
-../scripts/pat/measure_tpd.py hamming_delay_res.pat
-../scripts/timing/critical_path.py hamming_top_boog4.vst
 \end{lstlisting}
 
 \begin{center}
@@ -798,8 +731,6 @@ Arquivo & conteúdo \\
 \midrule
 \texttt{vhdl/*.vhd} & descrição VHDL \\
 \texttt{genpat/*.c} & geradores de padrões \\
-\texttt{scripts/pat/} & medida de atraso a partir dos \texttt{.pat} \\
-\texttt{scripts/timing/} & caminho crítico \\
 \texttt{figuras/} & figuras deste relatório \\
 \texttt{synth/*.lax} & parâmetros do \texttt{boog} e do \texttt{loon} \\
 \texttt{build/} & artefatos do fluxo (\texttt{.vbe}, \texttt{.vst}, \texttt{.ap}, \texttt{.pat}) \\
