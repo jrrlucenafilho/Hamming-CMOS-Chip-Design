@@ -361,6 +361,7 @@ para a biblioteca use diretamente portas \textsc{and}/\textsc{inv}.
 
 \begin{lstlisting}[style=shell,caption={Fluxo de síntese usado (slides da disciplina).}]
 cd build                                      # as ferramentas gravam no cwd
+rm -f *.vbe                                   # o vasy nao sobrescreve .vbe
 cp ../vhdl/*.vhd .                            # o vasy le o .vhd do cwd
 cp ../synth/*.lax .                           # parametros do boog e do loon
 vasy -V -I vhd -a hamming_top                 # VHDL -> VBE
@@ -757,16 +758,19 @@ Os comandos abaixo reproduzem o fluxo completo (carregar com
 
 \begin{lstlisting}[style=shell]
 cd build                             # todas as ferramentas gravam no cwd
+rm -f *.vbe                          # o vasy nao sobrescreve .vbe
 cp ../vhdl/*.vhd .                   # o vasy so le .vhd do cwd
 cp ../synth/*.lax .                  # parametros do boog e do loon
 
 # 1) sintese
-vasy -V -I vhd -a hamming_top && boom -A -d 100 hamming_top hamming_top_boom \
-  && boog hamming_top_boom hamming_top_boog4 hamming_top
+vasy -V -I vhd -a hamming_top
+boom -A -d 100 hamming_top hamming_top_boom
+boog hamming_top_boom hamming_top_boog4 hamming_top
 loon hamming_top_boog4 hamming_top_loon          # opcional (piorou o atraso)
 
 # 2) padroes e simulacao
-genpat ../genpat/gen_hamming_pat && genpat ../genpat/gen_hamming_delay
+genpat ../genpat/gen_hamming_pat
+genpat ../genpat/gen_hamming_delay
 asimut -zd hamming_top_boog4 hamming_all hamming_res_zd
 asimut hamming_top_boog4 hamming_delay hamming_delay_res
 
@@ -782,8 +786,8 @@ xpat -l hamming_demo2                            # erro duplo
     --out ../figuras/sim_duplo.png
 
 # 3) layout e verificacao fisica
-ocp -v hamming_top_boog4 hamming_top_boog4 && \
-  nero -v -2 hamming_top_boog4 hamming_top_r
+ocp -v hamming_top_boog4 hamming_top_boog4
+nero -v -2 hamming_top_boog4 hamming_top_r
 druc -v hamming_top_r
 MBK_OUT_LO=al cougar -v -ar hamming_top_r
 lvx vst al hamming_top_boog4 hamming_top_r -a

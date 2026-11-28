@@ -15,7 +15,7 @@ a clean DRC and LVS, measuring the critical path delay with two independent
 methods.
 
 Final project for the Introduction to Microelectronics course (DSC/CI, UFPB).
-The [report](relatorio/relatorio.pdf) has 14 pages and walks through every step.
+The [report](relatorio/relatorio.pdf) has 15 pages and walks through every step.
 
 Huge thanks to the Alliance developers for making the chip design toolchain open-source.
 
@@ -177,7 +177,9 @@ inside `build/`.
 ```bash
 source ../alliance/env.sh
 cd build
-cp ../vhdl/*.vhd . && cp ../synth/*.lax .
+rm -f *.vbe
+cp ../vhdl/*.vhd .
+cp ../synth/*.lax .
 
 vasy -V -I vhd -a hamming_top
 boom -A -d 100 hamming_top hamming_top_boom
@@ -203,7 +205,8 @@ boog hamming_top_boom hamming_top_boog4 hamming_top        # delay mode (#M{4})
 loon hamming_top_boog4 hamming_top_loon                    # optional, made it worse
 
 # 2) test patterns and simulation
-genpat ../genpat/gen_hamming_pat && genpat ../genpat/gen_hamming_delay
+genpat ../genpat/gen_hamming_pat
+genpat ../genpat/gen_hamming_delay
 asimut -zd hamming_top_boog4 hamming_all hamming_res_zd    # 0 errors
 asimut hamming_top_boog4 hamming_delay hamming_delay_res    # measures t_pd
 
@@ -228,7 +231,7 @@ graal -l hamming_top_r        # layout in the symbolic editor
 
 ## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 14 pages, in Portuguese,
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 15 pages, in Portuguese,
 with the design decisions, the measurements and the flow listings.
 
 ## Environment
