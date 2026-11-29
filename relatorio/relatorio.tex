@@ -648,16 +648,10 @@ mapeamento e grava o resultado no arquivo \texttt{.xsc}. A estimativa é de
 
 O modelo dá um atraso por porta, sem carga, sem transição de entrada e sem
 distinguir subida de descida. O número sai com o aviso \emph{no warranty} e
-serve para comparar variantes de síntese, não como temporização de um circuito
-real. Dentro dessa limitação, é o valor que o fluxo entrega.
+serve para comparar variantes de síntese.
 
-\begin{lstlisting}[style=shell,caption={Comando e saída da estimativa de atraso.}]
+\begin{lstlisting}[style=shell,caption={Estimativa de atraso pelo boog.}]
 boog hamming_top_boom hamming_top_boog4 hamming_top
-# ao final do mapeamento o boog imprime:
-# Quick estimated critical path (no warranty)...3339 ps
-#   from 'din 2' to 'dout 0'
-# Saving critical path in xsch color file
-#   'hamming_top_boog4.xsc'
 \end{lstlisting}
 
 \paragraph{Grandezas pedidas}
