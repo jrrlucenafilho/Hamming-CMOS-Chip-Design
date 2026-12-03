@@ -570,9 +570,10 @@ aplicado. Os arquivos \texttt{hamming\_demo.pat} e
 
 \paragraph{Erro em instante sorteado.}
 As figuras anteriores usam instantes fixos, um vetor por posição. Um terceiro
-gerador, \texttt{gen\_hamming\_random.c}, sorteia o vetor e a posição do erro,
-com intervalos irregulares entre \SI{40}{\nano\second} e
-\SI{160}{\nano\second}, e deixa uma sequência limpa depois do erro. A semente
+gerador, \texttt{gen\_hamming\_random.c}, sorteia o vetor, a posição e o tipo
+do erro, simples ou duplo, com intervalos irregulares entre
+\SI{40}{\nano\second} e \SI{160}{\nano\second}, e deixa uma sequência limpa
+depois do erro. A semente
 combina o relógio e o identificador do processo, então duas execuções seguidas
 já sorteiam instantes diferentes.
 
@@ -582,15 +583,19 @@ asimut hamming_top_boog4 hamming_random hamming_random_res
 xpat -l hamming_random_res
 \end{lstlisting}
 
-O gerador imprime o que sorteou. Numa execução saiu a palavra \texttt{1} com
-o erro na posição 4, em \SI{1746}{\nano\second}. No instante seguinte ao
-vetor, o resultado traz \texttt{rx} = \texttt{8F}, que é o \texttt{87} da
-palavra codificada com o bit da posição 4 trocado, \texttt{dout} = \texttt{1},
-\texttt{err\_single} = 1 e \texttt{syn} = \texttt{100}. As saídas estão como
-\emph{don't care} no padrão, então o \texttt{asimut} calcula e não compara, e a
-conferência é visual.
+O gerador imprime o que sorteou, inclusive o tipo. Numa execução saiu a
+palavra \texttt{1} com um erro simples na posição 4, em
+\SI{1746}{\nano\second}. No instante seguinte ao vetor, o resultado traz
+\texttt{rx} = \texttt{8F}, que é o \texttt{87} da palavra codificada com o bit
+da posição 4 trocado, \texttt{dout} = \texttt{1}, \texttt{err\_single} = 1 e
+\texttt{syn} = \texttt{100}. Em outra saiu a palavra \texttt{3} com um erro
+duplo nas posições 2 e 6, em \SI{2483}{\nano\second}. Nesse caso o resultado traz
+\texttt{rx} = \texttt{3C}, \texttt{err\_single} = 0, \texttt{err\_double} = 1,
+\texttt{syn} = \texttt{100} e \texttt{dout} = \texttt{7}, que não é o
+\texttt{3} transmitido. As saídas estão como \emph{don't care} no padrão, então
+o \texttt{asimut} calcula e não compara, e a conferência é visual.
 
-O sorteio é do instante e da posição, não da origem do erro. O
+O sorteio é do instante, da posição e do tipo, não da origem do erro. O
 \texttt{emask} continua sendo uma entrada, e quem injeta o erro é o padrão.
 
 \subsection{Erro triplo}

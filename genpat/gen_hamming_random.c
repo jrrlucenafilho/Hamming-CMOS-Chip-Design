@@ -1,9 +1,9 @@
 /* gen_hamming_random.c
  *
  *  Gera hamming_random.pat: quarenta palavras em instantes irregulares,
- *  com um erro simples injetado num vetor sorteado. A semente vem do
- *  relogio e o identificador do processo, entao duas execucoes seguidas
- *  ja escolhem outro instante e outra posicao.
+ *  com um erro injetado num vetor sorteado. O sorteio escolhe tambem se o
+ *  erro e simples ou duplo. A semente usa o relogio e o identificador do
+ *  processo, entao duas execucoes seguidas ja escolhem outra coisa.
  *
  *  As saidas vao como don't care, porque a figura mostra o valor
  *  calculado pelo asimut.
@@ -41,11 +41,23 @@ static char *hex2str(int v, int ndig)
 
 int main(void)
 {
-  int i, d, alvo, pos, t_alvo = 0;
+  int i, d, alvo, pos1, pos2, duplo, t_alvo = 0;
+  unsigned mask, zero = 0x00;
 
   srand((unsigned) time(NULL) ^ (unsigned) getpid());
-  alvo = rand() % N;           // vetor que recebe o erro
-  pos  = rand() & 7;           // posicao invertida (0 a 7)
+  alvo  = rand() % N;          // vetor que recebe o erro
+  duplo = rand() & 1;          // 0 = simples, 1 = duplo
+  pos1  = rand() & 7;          // primeira posicao invertida
+  do
+    pos2 = rand() & 7;         // segunda posicao, diferente da primeira
+  while (pos2 == pos1);
+  if (pos2 < pos1) {           // so para imprimir em ordem crescente
+    int aux = pos1; pos1 = pos2; pos2 = aux;
+  }
+
+  mask = 1u << pos1;
+  if (duplo)
+    mask |= 1u << pos2;
 
   DEF_GENPAT("hamming_random");
   SETTUNIT("ns");
@@ -77,7 +89,7 @@ int main(void)
       t_alvo = t;
 
     AFFECT(dec2str(t), "din",   hex2str(d, 1));
-    AFFECT(dec2str(t), "emask", (i == alvo) ? hex2str(1 << pos, 2) : "0x00");
+    AFFECT(dec2str(t), "emask", hex2str((i == alvo) ? mask : zero, 2));
 
     AFFECT(dec2str(t + 10), "code",       "0x**");
     AFFECT(dec2str(t + 10), "rx",         "0x**");
@@ -87,7 +99,12 @@ int main(void)
     AFFECT(dec2str(t + 10), "syn",        "0b***");
   }
 
-  printf("erro na posicao %d, no vetor %d, em %d ns\n", pos + 1, alvo, t_alvo);
+  if (duplo)
+    printf("erro duplo nas posicoes %d e %d, no vetor %d, em %d ns\n",
+           pos1 + 1, pos2 + 1, alvo, t_alvo);
+  else
+    printf("erro simples na posicao %d, no vetor %d, em %d ns\n",
+           pos1 + 1, alvo, t_alvo);
 
   SAV_GENPAT();
   return 0;
