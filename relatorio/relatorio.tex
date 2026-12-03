@@ -702,7 +702,7 @@ Função & célula da \texttt{padlib} & quantidade \\
 entrada & \texttt{pi\_sp} & 12 \\
 saída & \texttt{po\_sp} & 25 \\
 alimentação & \texttt{pvddick\_sp}, \texttt{pvssick\_sp}, \texttt{pvddeck\_sp}, \texttt{pvsseck\_sp} & 4 \\
-clock & \texttt{pck\_sp} & 1 \\
+clock do anel & \texttt{pck\_sp} & 1 \\
 \midrule
 total & & 42 \\
 \bottomrule
@@ -713,8 +713,12 @@ total & & 42 \\
 Os 12 pads de entrada cobrem \texttt{din(3:0)} e \texttt{emask(7:0)}. Os 25 de
 saída cobrem \texttt{code} e \texttt{rx} (8 cada), \texttt{dout(3:0)},
 \texttt{err\_single}, \texttt{err\_double} e \texttt{syn(2:0)}. Os quatro de
-alimentação formam os anéis interno e externo de Vdd e Vss, e o de clock fecha
-o anel que os pads usam como referência.
+alimentação formam os anéis interno e externo de Vdd e Vss.
+
+O \texttt{pck\_sp} não corresponde a um clock do circuito, que é puramente
+combinacional. Ele alimenta a rede \texttt{ck} que percorre o anel e que os
+pads usam nas cascatas de transistores, e o \texttt{ring} exige essa rede para
+fechar a montagem. Sem o pad de clock a ferramenta recusa o circuito.
 
 Uma restrição prática custou algumas tentativas. O \texttt{ring} exige que os
 pads de alimentação fiquem centrados em frente ao lado do núcleo que tem os
