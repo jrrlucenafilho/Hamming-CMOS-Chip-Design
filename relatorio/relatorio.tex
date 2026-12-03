@@ -670,7 +670,7 @@ com o exterior. Para virar um chip ele precisa de pads, as superfícies de metal
 onde os fios de ouro da encapsulagem são soldados, e do anel de alimentação e
 proteção que os cerca. Esse conjunto é o pad ring.
 
-O fluxo tem cinco etapas, depois de copiar as fontes e a padlib para o diretório de trabalho.
+O fluxo tem cinco etapas, depois de copiar as fontes e a padlib para o diretório de trabalho. A última linha só abre o resultado no \texttt{graal}.
 
 \begin{lstlisting}[style=shell,caption={Construção do pad ring sobre o núcleo roteado.}]
 export MBK_CATA_LIB="$MBK_CATA_LIB:$ALLIANCE_TOP/cells/padlib"
@@ -682,6 +682,7 @@ ocp -ring -ioc hamming_top hamming_top_core hamming_top_core_pos
 nero -p hamming_top_core_pos hamming_top_core hamming_top_core
 CFLAGS="-O2 -std=gnu11" genlib hamming_top_chip     # gcc 16
 ring hamming_top_chip hamming_top_chip_full         # posiciona e roteia
+graal -l hamming_top_chip_full                      # chip com os pads
 \end{lstlisting}
 
 O arquivo \texttt{hamming\_top.ioc} diz em que lado do núcleo cada conector
