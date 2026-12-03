@@ -15,7 +15,7 @@ a clean DRC and LVS, measuring the critical path delay with two independent
 methods.
 
 Final project for the Introduction to Microelectronics course (DSC/CI, UFPB).
-The [report](relatorio/relatorio.pdf) has 13 pages and walks through every step.
+The [report](relatorio/relatorio.pdf) has 15 pages and walks through every step.
 
 Huge thanks to the Alliance developers for making the chip design toolchain open-source.
 
@@ -139,10 +139,37 @@ The number comes with a *no warranty* note. The model gives one delay per gate,
 with no load and no input transition, so it is meant to compare synthesis
 variants. It is the only timing value the Alliance flow produces on its own.
 
+## Pad ring
+
+The core ends at the abutment box connectors. To make a chip, the flow adds 42
+pads from the `padlib` (12 input, 25 output, 4 supply and 1 clock), plus the
+power rings and the corner cells. `ocp -ring` places the core connectors, `nero`
+routes them, a small genlib program builds the chip netlist and `ring` places
+the pads and routes core to ring.
+
+```bash
+export MBK_CATA_LIB="$MBK_CATA_LIB:$ALLIANCE_TOP/cells/padlib"
+export MBK_CATAL_NAME=CATAL
+cp ../padring/hamming_top_chip.c ../padring/hamming_top.ioc \
+   ../padring/hamming_top_chip.rin .
+cp hamming_top_boog4.vst hamming_top_core.vst
+ocp -ring -ioc hamming_top hamming_top_core hamming_top_core_pos
+nero -p hamming_top_core_pos hamming_top_core hamming_top_core
+CFLAGS="-O2 -std=gnu11" genlib hamming_top_chip   # gcc 16
+ring hamming_top_chip hamming_top_chip_full
+```
+
+<img src="docs/img/padring_chip.png" width="420" alt="chip with the pad ring">
+
+The core keeps its 89 cells and 2,300.4 µm². The pad-limited die measures about
+349 µm × 368 µm, roughly 0.13 mm², and the placement of the core connectors is
+random, so the box varies a few percent between runs.
+
 ## Repository layout
 
 ```
 vhdl/       the 3 VHDL files, commented
+padring/    chip description (genlib C), .ioc and .rin
 genpat/     pattern generators in C
 synth/      boog and loon parameters (.lax)
 figuras/    report figures
@@ -211,7 +238,7 @@ graal -l hamming_top_r        # layout in the symbolic editor
 
 ## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 13 pages, in Portuguese,
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 15 pages, in Portuguese,
 with the design decisions, the measurements and the flow listings.
 
 ## Environment

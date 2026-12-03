@@ -665,6 +665,81 @@ $f_{\max} = 1/t_{pd} = \SI{300}{\mega\hertz}$.
 
 \newpage
 % =====================================================================
+\section{Pad ring}
+\label{sec:padring}
+% =====================================================================
+
+O núcleo termina nos conectores da \emph{abutment box}, sem nenhuma ligação
+com o exterior. Para virar um chip ele precisa de pads, as superfícies de metal
+onde os fios de ouro da encapsulagem são soldados, e do anel de alimentação e
+proteção que os cerca. Esse conjunto é o pad ring.
+
+O fluxo do Alliance tem cinco etapas.
+
+\begin{lstlisting}[style=shell,caption={Construção do pad ring sobre o núcleo roteado.}]
+cp hamming_top_boog4.vst hamming_top_core.vst
+ocp -ring -ioc hamming_top hamming_top_core hamming_top_core_pos
+nero -p hamming_top_core_pos hamming_top_core hamming_top_core_rot
+cp hamming_top_core_rot.ap hamming_top_core.ap      # mesmo nome do .vst
+genlib hamming_top_chip                             # nucleo + pads
+ring hamming_top_chip hamming_top_chip_full         # posiciona e roteia
+\end{lstlisting}
+
+O arquivo \texttt{hamming\_top.ioc} diz em que lado do núcleo cada conector
+deve ser colocado. O \texttt{hamming\_top\_chip.rin}, com o nome do chip, diz
+em que lado fica cada pad e a largura das trilhas de alimentação. O programa em
+C \texttt{hamming\_top\_chip.c} monta o netlist do chip com as funções do
+\texttt{genlib}, uma instância do núcleo e uma instância de pad para cada pino.
+
+\begin{table}[H]
+\centering
+\caption{Pads usados no chip.}
+\label{tab:pads}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Função & célula da \texttt{padlib} & quantidade \\
+\midrule
+entrada & \texttt{pi\_sp} & 12 \\
+saída & \texttt{po\_sp} & 25 \\
+alimentação & \texttt{pvddick\_sp}, \texttt{pvssick\_sp}, \texttt{pvddeck\_sp}, \texttt{pvsseck\_sp} & 4 \\
+clock & \texttt{pck\_sp} & 1 \\
+\midrule
+total & & 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os 12 pads de entrada cobrem \texttt{din(3:0)} e \texttt{emask(7:0)}. Os 25 de
+saída cobrem \texttt{code} e \texttt{rx} (8 cada), \texttt{dout(3:0)},
+\texttt{err\_single}, \texttt{err\_double} e \texttt{syn(2:0)}. Os quatro de
+alimentação formam os anéis interno e externo de Vdd e Vss, e o de clock fecha
+o anel que os pads usam como referência.
+
+Uma restrição prática custou algumas tentativas. O \texttt{ring} exige que os
+pads de alimentação fiquem centrados em frente ao lado do núcleo que tem os
+conectores de \texttt{vdd} e \texttt{vss}. A ordem dentro da seção
+\texttt{south()} do \texttt{.rin} resolve, com \texttt{p\_vddeck0},
+\texttt{p\_vddick0}, \texttt{p\_vssick0} e \texttt{p\_vsseck0} nessa sequência.
+
+
+O núcleo continua com 89 células e \SI{2300.4}{\micro\meter\squared}. O chip é
+limitado pelos pads e não pela lógica: a caixa passa de
+\SI{2754}{\micro\meter\squared} para cerca de \SI{0.13}{\milli\meter\squared},
+e a diferença é toda pad ring. O posicionamento dos conectores no núcleo é
+aleatório, então a caixa varia alguns por cento entre execuções.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../figuras/padring_chip.png}
+\caption{Chip completo no \texttt{graal}, com todas as camadas visíveis. O núcleo de
+\SI{51}{\micro\meter} $\times$ \SI{54}{\micro\meter} fica no centro, cercado
+pelos 42 pads e pelos anéis de alimentação. Caixa total de
+$290\,700\lambda \times 307\,000\lambda$, ou \SI{348.8}{\micro\meter} $\times$
+\SI{368.4}{\micro\meter}, nesta execução.}
+\label{fig:padring}
+\end{figure}
+
+% =====================================================================
 \section{Conclusões}
 % =====================================================================
 
@@ -728,6 +803,18 @@ druc -v hamming_top_r
 env MBK_OUT_LO=al cougar -v -ar hamming_top_r
 lvx vst al hamming_top_boog4 hamming_top_r -a
 graal -l hamming_top_r                           # layout no editor simbolico
+
+# 4) pad ring (usa a padlib)
+export MBK_CATA_LIB="$MBK_CATA_LIB:$ALLIANCE_TOP/cells/padlib"
+export MBK_CATAL_NAME=CATAL
+cp ../padring/hamming_top_chip.c ../padring/hamming_top.ioc \
+   ../padring/hamming_top_chip.rin .
+cp hamming_top_boog4.vst hamming_top_core.vst
+ocp -ring -ioc hamming_top hamming_top_core hamming_top_core_pos
+nero -p hamming_top_core_pos hamming_top_core hamming_top_core
+CFLAGS="-O2 -std=gnu11" genlib hamming_top_chip  # gcc 16
+ring hamming_top_chip hamming_top_chip_full
+graal -l hamming_top_chip_full                    # chip com os pads
 \end{lstlisting}
 
 \begin{center}
@@ -738,6 +825,7 @@ Arquivo & conteúdo \\
 \midrule
 \texttt{vhdl/*.vhd} & descrição VHDL \\
 \texttt{genpat/*.c} & geradores de padrões \\
+\texttt{padring/} & chip em \texttt{genlib}, \texttt{.ioc} e \texttt{.rin} \\
 \texttt{figuras/} & figuras deste relatório \\
 \texttt{synth/*.lax} & parâmetros do \texttt{boog} e do \texttt{loon} \\
 \texttt{build/} & artefatos do fluxo (\texttt{.vbe}, \texttt{.vst}, \texttt{.ap}, \texttt{.pat}) \\
