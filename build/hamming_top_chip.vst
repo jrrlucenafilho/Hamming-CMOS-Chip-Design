@@ -34,7 +34,7 @@ end component;
 
 Component pi_sp
    generic (
-      CONSTANT area      : natural := 86000;
+      CONSTANT area      : natural := 80000;
       CONSTANT cin_pad   : natural := 654;
       CONSTANT tpll_pad  : natural := 1487;
       CONSTANT rdown_pad : natural := 234;
@@ -54,7 +54,7 @@ end component;
 
 Component po_sp
    generic (
-      CONSTANT area    : natural := 86000;
+      CONSTANT area    : natural := 80000;
       CONSTANT cin_i   : natural := 191;
       CONSTANT tpll_i  : natural := 2176;
       CONSTANT rdown_i : natural := 15;
@@ -74,7 +74,7 @@ end component;
 
 Component pck_sp
    generic (
-      CONSTANT area      : natural := 86000;
+      CONSTANT area      : natural := 80000;
       CONSTANT cin_pad   : natural := 1326;
       CONSTANT tpll_pad  : natural := 1443;
       CONSTANT rdown_pad : natural := 58;
@@ -93,7 +93,7 @@ end component;
 
 Component pvddick_sp
    generic (
-      CONSTANT area     : natural := 86000;
+      CONSTANT area     : natural := 80000;
       CONSTANT cin_ck   : natural := 127;
       CONSTANT tpll_ck  : natural := 1235;
       CONSTANT rdown_ck : natural := 253;
@@ -112,7 +112,7 @@ end component;
 
 Component pvssick_sp
    generic (
-      CONSTANT area     : natural := 86000;
+      CONSTANT area     : natural := 80000;
       CONSTANT cin_ck   : natural := 127;
       CONSTANT tpll_ck  : natural := 1235;
       CONSTANT rdown_ck : natural := 253;
@@ -131,7 +131,7 @@ end component;
 
 Component pvddeck_sp
    generic (
-      CONSTANT area     : natural := 86000;
+      CONSTANT area     : natural := 80000;
       CONSTANT cin_ck   : natural := 127;
       CONSTANT tpll_ck  : natural := 1055;
       CONSTANT rdown_ck : natural := 126;
@@ -150,7 +150,7 @@ end component;
 
 Component pvsseck_sp
    generic (
-      CONSTANT area     : natural := 86000;
+      CONSTANT area     : natural := 80000;
       CONSTANT cin_ck   : natural := 127;
       CONSTANT tpll_ck  : natural := 1055;
       CONSTANT rdown_ck : natural := 126;
@@ -196,7 +196,7 @@ core : hamming_top_core
 
 p_din0 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -215,7 +215,7 @@ p_din0 : pi_sp
 
 p_din1 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -234,7 +234,7 @@ p_din1 : pi_sp
 
 p_din2 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -253,7 +253,7 @@ p_din2 : pi_sp
 
 p_din3 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -272,7 +272,7 @@ p_din3 : pi_sp
 
 p_emask0 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -291,7 +291,7 @@ p_emask0 : pi_sp
 
 p_emask1 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -310,7 +310,7 @@ p_emask1 : pi_sp
 
 p_emask2 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -329,7 +329,7 @@ p_emask2 : pi_sp
 
 p_emask3 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -348,7 +348,7 @@ p_emask3 : pi_sp
 
 p_emask4 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -367,7 +367,7 @@ p_emask4 : pi_sp
 
 p_emask5 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -386,7 +386,7 @@ p_emask5 : pi_sp
 
 p_emask6 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -405,7 +405,7 @@ p_emask6 : pi_sp
 
 p_emask7 : pi_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 654,
       tpll_pad  => 1487,
       rdown_pad => 234,
@@ -424,7 +424,7 @@ p_emask7 : pi_sp
 
 p_code0 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -443,7 +443,7 @@ p_code0 : po_sp
 
 p_code1 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -462,7 +462,7 @@ p_code1 : po_sp
 
 p_code2 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -481,7 +481,7 @@ p_code2 : po_sp
 
 p_code3 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -500,7 +500,7 @@ p_code3 : po_sp
 
 p_code4 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -519,7 +519,7 @@ p_code4 : po_sp
 
 p_code5 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -538,7 +538,7 @@ p_code5 : po_sp
 
 p_code6 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -557,7 +557,7 @@ p_code6 : po_sp
 
 p_code7 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -576,7 +576,7 @@ p_code7 : po_sp
 
 p_rx0 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -595,7 +595,7 @@ p_rx0 : po_sp
 
 p_rx1 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -614,7 +614,7 @@ p_rx1 : po_sp
 
 p_rx2 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -633,7 +633,7 @@ p_rx2 : po_sp
 
 p_rx3 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -652,7 +652,7 @@ p_rx3 : po_sp
 
 p_rx4 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -671,7 +671,7 @@ p_rx4 : po_sp
 
 p_rx5 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -690,7 +690,7 @@ p_rx5 : po_sp
 
 p_rx6 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -709,7 +709,7 @@ p_rx6 : po_sp
 
 p_rx7 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -728,7 +728,7 @@ p_rx7 : po_sp
 
 p_dout0 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -747,7 +747,7 @@ p_dout0 : po_sp
 
 p_dout1 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -766,7 +766,7 @@ p_dout1 : po_sp
 
 p_dout2 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -785,7 +785,7 @@ p_dout2 : po_sp
 
 p_dout3 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -804,7 +804,7 @@ p_dout3 : po_sp
 
 p_err_single : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -823,7 +823,7 @@ p_err_single : po_sp
 
 p_err_double : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -842,7 +842,7 @@ p_err_double : po_sp
 
 p_syn0 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -861,7 +861,7 @@ p_syn0 : po_sp
 
 p_syn1 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -880,7 +880,7 @@ p_syn1 : po_sp
 
 p_syn2 : po_sp
    Generic Map (
-      area    => 86000,
+      area    => 80000,
       cin_i   => 191,
       tpll_i  => 2176,
       rdown_i => 15,
@@ -899,7 +899,7 @@ p_syn2 : po_sp
 
 p_ck : pck_sp
    Generic Map (
-      area      => 86000,
+      area      => 80000,
       cin_pad   => 1326,
       tpll_pad  => 1443,
       rdown_pad => 58,
@@ -917,7 +917,7 @@ p_ck : pck_sp
 
 p_vddick0 : pvddick_sp
    Generic Map (
-      area     => 86000,
+      area     => 80000,
       cin_ck   => 127,
       tpll_ck  => 1235,
       rdown_ck => 253,
@@ -935,7 +935,7 @@ p_vddick0 : pvddick_sp
 
 p_vssick0 : pvssick_sp
    Generic Map (
-      area     => 86000,
+      area     => 80000,
       cin_ck   => 127,
       tpll_ck  => 1235,
       rdown_ck => 253,
@@ -953,7 +953,7 @@ p_vssick0 : pvssick_sp
 
 p_vddeck0 : pvddeck_sp
    Generic Map (
-      area     => 86000,
+      area     => 80000,
       cin_ck   => 127,
       tpll_ck  => 1055,
       rdown_ck => 126,
@@ -971,7 +971,7 @@ p_vddeck0 : pvddeck_sp
 
 p_vsseck0 : pvsseck_sp
    Generic Map (
-      area     => 86000,
+      area     => 80000,
       cin_ck   => 127,
       tpll_ck  => 1055,
       rdown_ck => 126,
