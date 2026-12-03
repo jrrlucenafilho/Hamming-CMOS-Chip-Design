@@ -663,7 +663,6 @@ síntese.
 $f_{\max} = 1/t_{pd} = \SI{300}{\mega\hertz}$.
 \end{itemize}
 
-\newpage
 % =====================================================================
 \section{Pad ring}
 \label{sec:padring}
@@ -709,6 +708,17 @@ total & & 42 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../figuras/padring_chip.png}
+\caption{Chip completo no \texttt{graal}, com todas as camadas visíveis. O núcleo de
+\SI{51}{\micro\meter} $\times$ \SI{54}{\micro\meter} fica no centro, cercado
+pelos 42 pads e pelos anéis de alimentação. Caixa total de
+$290\,700\lambda \times 307\,000\lambda$, ou \SI{348.8}{\micro\meter} $\times$
+\SI{368.4}{\micro\meter}, nesta execução.}
+\label{fig:padring}
+\end{figure}
+
 Os 12 pads de entrada cobrem \texttt{din(3:0)} e \texttt{emask(7:0)}. Os 25 de
 saída cobrem \texttt{code} e \texttt{rx} (8 cada), \texttt{dout(3:0)},
 \texttt{err\_single}, \texttt{err\_double} e \texttt{syn(2:0)}. Os quatro de
@@ -728,17 +738,8 @@ limitado pelos pads e não pela lógica: a caixa passa de
 e a diferença é toda pad ring. O posicionamento dos conectores no núcleo é
 aleatório, então a caixa varia alguns por cento entre execuções.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.72\textwidth]{../figuras/padring_chip.png}
-\caption{Chip completo no \texttt{graal}, com todas as camadas visíveis. O núcleo de
-\SI{51}{\micro\meter} $\times$ \SI{54}{\micro\meter} fica no centro, cercado
-pelos 42 pads e pelos anéis de alimentação. Caixa total de
-$290\,700\lambda \times 307\,000\lambda$, ou \SI{348.8}{\micro\meter} $\times$
-\SI{368.4}{\micro\meter}, nesta execução.}
-\label{fig:padring}
-\end{figure}
 
+\newpage
 % =====================================================================
 \section{Conclusões}
 % =====================================================================
