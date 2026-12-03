@@ -94,20 +94,18 @@
 
 \begin{abstract}
 \noindent
-Este projeto descreve o desenvolvimento de um corretor de erros Hamming (7,4) com um
+Descrevemos o desenvolvimento de um corretor de erros Hamming (7,4) com um
 bit extra de paridade global (SECDED), da descrição em VHDL até o layout
-físico nas células da biblioteca \texttt{sxlib} utilizando as ferramentas do pacote Alliance
-5.0. O circuito codifica 4 bits de dado em 8 bits
-transmitidos, corrigindo automaticamente erros simples e detectando erros duplos.
-A verificação funcional foi feita com
-\texttt{genpat}/\texttt{asimut} sobre \num{1191} padrões de teste
-(\num{595} vetores cobrindo todas as 16 palavras de dados, as 8 posições de
-erro simples e os 28 pares de erro duplo). O layout
-foi gerado com \texttt{ocp} (posicionamento) e \texttt{nero} (roteamento),
-passou no DRC (\texttt{druc}) e no LVS (\texttt{cougar} + \texttt{lvx}) sem
-erros. O \texttt{boog} estimou o caminho crítico em \SI{3.34}{\nano\second},
-de \texttt{din(2)} a \texttt{dout(0)}, o que corresponde a uma frequência
-máxima de \SI{300}{\mega\hertz} para o bloco combinacional.
+físico nas células da \texttt{sxlib} e o fechamento do chip com um pad ring de
+42 pads, usando as ferramentas do Alliance 5.0. O circuito codifica 4 bits de
+dado em 8 transmitidos, corrige erro simples e detecta erro duplo.
+Verificamos a função com \texttt{genpat}/\texttt{asimut} sobre \num{1191}
+padrões de teste (\num{595} vetores cobrindo as 16 palavras, as 8 posições de
+erro simples e os 28 pares de erro duplo), sem divergências. Geramos o layout
+com \texttt{ocp} e \texttt{nero}, e ele passou no DRC e no LVS sem erros. O
+\texttt{boog} estimou o caminho crítico em \SI{3.34}{\nano\second}, de
+\texttt{din(2)} a \texttt{dout(0)}, o que dá \SI{300}{\mega\hertz} para o
+bloco combinacional.
 \end{abstract}
 
 \tableofcontents
@@ -117,10 +115,9 @@ máxima de \SI{300}{\mega\hertz} para o bloco combinacional.
 \section{Introdução}
 % =====================================================================
 
-Propomos a implementação dos circuitos codificador e decodificador do
-código de Hamming (7,4), a demonstração da correção automática de um erro em
-posição aleatória, a detecção de dois erros em posições aleatórias e a medida
-da velocidade de resposta (atraso e frequência máxima).
+Implementamos o codificador e o decodificador do código de Hamming (7,4),
+demonstramos a correção de um erro em posição aleatória e a detecção de dois
+erros, e medimos o atraso e a frequência máxima.
 
 O código de Hamming (7,4) puro, no entanto, \emph{não} detecta dois erros. A
 síndrome de um erro duplo é diferente de zero e aponta para uma terceira
@@ -309,10 +306,9 @@ booleana, que o \texttt{boom} otimiza e o \texttt{boog} mapeia em células.
 
 \medskip
 Optamos por uma entidade única, sem subcircuitos, em vez de instanciar o
-codificador e o decodificador como componentes. É o caminho mais direto para
-sintetizar, já que fica tudo em um arquivo e o \texttt{boog} enxerga o cone
-inteiro, o que importa aqui porque a paridade global atravessa a fronteira
-entre os dois blocos.
+codificador e o decodificador como componentes. Assim fica tudo em um arquivo,
+e o \texttt{boog} enxerga o cone inteiro. Isso importa aqui porque a paridade
+global atravessa a fronteira entre os dois blocos.
 
 \subsection{Codificador}
 
@@ -404,10 +400,11 @@ soma das áreas de célula do arquivo Liberty da \texttt{sxlib}
 (\texttt{cells/sxlib/sxlib.lib}) e o atraso é a
 estimativa que o \texttt{boog} imprime ao final do mapeamento.
 
-O modo orientado a atraso acrescentou 13 células e 23\,\% de área e reduz
-apenas \SI{15}{\pico\second} na estimativa. Provavelmente porque a paridade global é uma cadeia de XOR e uma porta XOR da
-\texttt{sxlib} (\texttt{xr2\_x1}) custa o dobro de uma \texttt{nand} ou
-\texttt{nor} (mais de 60\,\% das células do circuito são XOR).
+O modo orientado a atraso acrescentou 13 células e 23\,\% de área para
+reduzir \SI{15}{\pico\second} na estimativa. A paridade global é uma cadeia
+de XOR, e uma porta XOR da \texttt{sxlib} (\texttt{xr2\_x1}) custa o dobro
+de uma \texttt{nand} ou \texttt{nor}, com mais de 60\,\% das células do
+circuito em XOR.
 
 O \texttt{loon} \emph{piorou} o circuito (colocou três buffers no caminho
 crítico, de \SI{3339}{\pico\second} para \SI{3568}{\pico\second}), o caso
@@ -455,8 +452,8 @@ grava também \texttt{hamming\_top\_boog4.xsc}, com o tempo de chegada de cada
 nó, que o \texttt{xsch} carrega e usa para colorir o esquemático.
 
 A cadeia vencedora atravessa a paridade. O erro injetado pelo canal entra num
-XOR, os bits recebidos são combinados em sequência até a XNOR que fecha a
-paridade global, a NOR cruza esse resultado com o termo one-hot da síndrome e
+XOR e os bits recebidos são combinados em sequência até a XNOR que fecha a
+paridade global. A NOR cruza esse resultado com o termo one-hot da síndrome, e
 o último XOR aplica a correção. É a razão pela qual 53 das 89 células são XOR.
 
 A estimativa vem com o aviso \emph{no warranty}. O modelo dá um atraso por
@@ -673,14 +670,17 @@ com o exterior. Para virar um chip ele precisa de pads, as superfícies de metal
 onde os fios de ouro da encapsulagem são soldados, e do anel de alimentação e
 proteção que os cerca. Esse conjunto é o pad ring.
 
-O fluxo do Alliance tem cinco etapas.
+O fluxo tem cinco etapas, depois de copiar as fontes e a padlib para o diretório de trabalho.
 
 \begin{lstlisting}[style=shell,caption={Construção do pad ring sobre o núcleo roteado.}]
+export MBK_CATA_LIB="$MBK_CATA_LIB:$ALLIANCE_TOP/cells/padlib"
+export MBK_CATAL_NAME=CATAL
+cp ../padring/hamming_top_chip.c ../padring/hamming_top.ioc \
+   ../padring/hamming_top_chip.rin .
 cp hamming_top_boog4.vst hamming_top_core.vst
 ocp -ring -ioc hamming_top hamming_top_core hamming_top_core_pos
-nero -p hamming_top_core_pos hamming_top_core hamming_top_core_rot
-cp hamming_top_core_rot.ap hamming_top_core.ap      # mesmo nome do .vst
-genlib hamming_top_chip                             # nucleo + pads
+nero -p hamming_top_core_pos hamming_top_core hamming_top_core
+CFLAGS="-O2 -std=gnu11" genlib hamming_top_chip     # gcc 16
 ring hamming_top_chip hamming_top_chip_full         # posiciona e roteia
 \end{lstlisting}
 
@@ -708,16 +708,6 @@ total & & 42 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.72\textwidth]{../figuras/padring_chip.png}
-\caption{Chip completo no \texttt{graal}, com todas as camadas visíveis. O núcleo de
-\SI{51}{\micro\meter} $\times$ \SI{54}{\micro\meter} fica no centro, cercado
-pelos 42 pads e pelos anéis de alimentação. Caixa total de
-$290\,700\lambda \times 307\,000\lambda$, ou \SI{348.8}{\micro\meter} $\times$
-\SI{368.4}{\micro\meter}, nesta execução.}
-\label{fig:padring}
-\end{figure}
 
 Os 12 pads de entrada cobrem \texttt{din(3:0)} e \texttt{emask(7:0)}. Os 25 de
 saída cobrem \texttt{code} e \texttt{rx} (8 cada), \texttt{dout(3:0)},
@@ -739,6 +729,17 @@ e a diferença é toda pad ring. O posicionamento dos conectores no núcleo é
 aleatório, então a caixa varia alguns por cento entre execuções.
 
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{../figuras/padring_chip.png}
+\caption{Chip completo no \texttt{graal}, com todas as camadas visíveis. O núcleo de
+\SI{51}{\micro\meter} $\times$ \SI{54}{\micro\meter} fica no centro, cercado
+pelos 42 pads e pelos anéis de alimentação. Caixa total de
+$290\,700\lambda \times 307\,000\lambda$, ou \SI{348.8}{\micro\meter} $\times$
+\SI{368.4}{\micro\meter}, nesta execução.}
+\label{fig:padring}
+\end{figure}
+
 \newpage
 % =====================================================================
 \section{Conclusões}
@@ -753,14 +754,13 @@ errados quando dois bits chegam trocados.
 Alguns pontos do modelo final:
 
 \begin{enumerate}
-\item O custo do XOR domina a área e o atraso como esperado.
-Mais de 60\,\% das células são portas XOR,
-e a paridade global são oito XORS contínuos.
+\item O custo do XOR domina a área e o atraso. Mais de 60\,\% das células
+são portas XOR, e a paridade global são oito XORS contínuos.
 
 \item A otimização chegou a piorar o circuito. O \texttt{loon} o piorou
-em ~\SI{7}{\%} enquanto a versão que mantemos foi a que o \texttt{boog} (em modo de atraso)
-gastou 23\,\% mais área para um pequeno ganho de \SI{15}{\pico\second}.
-Mantemos essa versão assumindo uma situação em que +23\% de área não seja um bottleneck.
+em \SI{7}{\%}, e a versão que mantivemos, a do \texttt{boog} em modo de
+atraso, gastou 23\,\% mais área para um ganho de \SI{15}{\pico\second}.
+Mantemos essa versão assumindo que 23\,\% a mais de área não seja um gargalo.
 \end{enumerate}
 
 % =====================================================================
