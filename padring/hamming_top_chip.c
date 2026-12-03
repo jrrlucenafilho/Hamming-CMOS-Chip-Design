@@ -6,7 +6,7 @@
 
 #include <genlib.h>
 
-/* ck, vdde, vddi, vsse, vssi de cada pad */
+// ck, vdde, vddi, vsse, vssi de cada pad
 #define POWER "vdde","vdd","vsse","vss",NULL
 #define CK    "cki"
 
@@ -17,7 +17,7 @@ int main(void)
 
   GENLIB_DEF_LOFIG("hamming_top_chip");
 
-  /* portas externas do chip */
+  // portas externas do chip
   GENLIB_LOCON("din[3:0]", IN, "din[3:0]");
   GENLIB_LOCON("emask[7:0]", IN, "emask[7:0]");
   GENLIB_LOCON("code[7:0]", OUT, "code[7:0]");
@@ -32,7 +32,7 @@ int main(void)
   GENLIB_LOCON("vss", IN, "vss");
   GENLIB_LOCON("ck", IN, "ck");
 
-  /* o nucleo */
+  // o nucleo
   GENLIB_LOINSE("hamming_top_core", "core",
     "vdd => vdd",
     "vss => vss",
@@ -46,7 +46,7 @@ int main(void)
     "syn[2:0] => syni[2:0]",
     NULL);
 
-  /* pads de entrada */
+  // pads de entrada
   for (i = 0; i < 4; i++) {
     sprintf(nome, "p_din%d", i);
     GENLIB_LOINS("pi_sp", nome, GENLIB_ELM("din", i), GENLIB_ELM("dini", i), CK, POWER);
@@ -56,7 +56,7 @@ int main(void)
     GENLIB_LOINS("pi_sp", nome, GENLIB_ELM("emask", i), GENLIB_ELM("emaski", i), CK, POWER);
   }
 
-  /* pads de saida */
+  // pads de saida
   for (i = 0; i < 8; i++) {
     sprintf(nome, "p_code%d", i);
     GENLIB_LOINS("po_sp", nome, GENLIB_ELM("codei", i), GENLIB_ELM("code", i), CK, POWER);
@@ -78,7 +78,7 @@ int main(void)
 
   GENLIB_LOINS("pck_sp", "p_ck", "ck", "cki", POWER);
 
-  /* pads de alimentacao */
+  // pads de alimentacao
   GENLIB_LOINS("pvddick_sp", "p_vddick0", "ckc", CK, POWER);
   GENLIB_LOINS("pvssick_sp", "p_vssick0", "ckc", CK, POWER);
   GENLIB_LOINS("pvddeck_sp", "p_vddeck0", "ckc", CK, POWER);
