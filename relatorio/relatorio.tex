@@ -472,6 +472,31 @@ Alliance entrega sozinho.
 O programa \texttt{gen\_hamming\_pat.c} cria o arquivo de patterns.
 Testando todos os casos do circuito.
 
+A Tabela~\ref{tab:sinais} lista os sinais que o padrão excita e observa, na
+ordem em que aparecem no \texttt{.pat} e no \texttt{xpat}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sinais do circuito, na ordem do arquivo de padrões.}
+\label{tab:sinais}
+\begin{tabular}{@{}lllp{7.2cm}@{}}
+\toprule
+sinal & bits & tipo & o que é \\
+\midrule
+\texttt{vdd}, \texttt{vss} & 1 & entrada & alimentação, fixas em 1 e 0 \\
+\texttt{din} & 4 & entrada & dado a transmitir \\
+\texttt{emask} & 8 & entrada & máscara de erro, cada bit inverte uma posição \\
+\texttt{code} & 8 & saída & palavra codificada \\
+\texttt{rx} & 8 & saída & palavra recebida, \texttt{code} ou-exclusivo com \texttt{emask} \\
+\texttt{dout} & 4 & saída & dado corrigido \\
+\texttt{err\_single} & 1 & saída & 1 quando a paridade recebida é ímpar \\
+\texttt{err\_double} & 1 & saída & 1 quando há síndrome e a paridade é par \\
+\texttt{syn} & 3 & saída & síndrome, a posição do erro ou o XOR das posições \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[H]
 \centering
 \caption{Cobertura do arquivo \texttt{hamming\_all.pat}.}

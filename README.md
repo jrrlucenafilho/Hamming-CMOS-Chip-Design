@@ -15,7 +15,7 @@ a clean DRC and LVS, measuring the critical path delay with two independent
 methods.
 
 Final project for the Introduction to Microelectronics course (DSC/CI, UFPB).
-The [report](relatorio/relatorio.pdf) has 14 pages and walks through every step.
+The [report](relatorio/relatorio.pdf) has 15 pages and walks through every step.
 
 Huge thanks to the Alliance developers for making the chip design toolchain open-source.
 
@@ -238,7 +238,7 @@ graal -l hamming_top_r        # layout in the symbolic editor
 
 ## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 14 pages, in Portuguese,
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 15 pages, in Portuguese,
 with the design decisions, the measurements and the flow listings.
 
 ## Environment
