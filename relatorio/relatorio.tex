@@ -715,7 +715,7 @@ saída cobrem \texttt{code} e \texttt{rx} (8 cada), \texttt{dout(3:0)},
 \texttt{err\_single}, \texttt{err\_double} e \texttt{syn(2:0)}. Os quatro de
 alimentação formam os anéis interno e externo de Vdd e Vss.
 
-O \texttt{pck\_sp} não corresponde a um clock do circuito, que é puramente
+O \texttt{pck\_sp} não é um clock do circuito, que é puramente
 combinacional. Ele alimenta a rede \texttt{ck} que percorre o anel e que os
 pads usam nas cascatas de transistores, e o \texttt{ring} exige essa rede para
 fechar a montagem. Sem o pad de clock a ferramenta recusa o circuito.
