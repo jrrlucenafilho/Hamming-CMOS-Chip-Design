@@ -608,16 +608,6 @@ asimut hamming_top_boog4 hamming_random hamming_random_res
 xpat -l hamming_random_res
 \end{lstlisting}
 
-O gerador imprime o que sorteou, inclusive o tipo. Numa execução saiu a
-palavra \texttt{F} com um erro simples na posição 1, em
-\SI{2622}{\nano\second}. No instante seguinte ao vetor, o resultado traz
-\texttt{rx} = \texttt{FE}, que é o \texttt{FF} da palavra codificada com o bit
-da posição 1 trocado, \texttt{dout} = \texttt{F}, \texttt{err\_single} = 1 e
-\texttt{syn} = \texttt{001}. Quando o sorteio cai em erro duplo, o resultado é
-o da Figura~\ref{fig:xpat-dup}, com \texttt{err\_double} = 1 e \texttt{dout}
-arbitrário. As saídas estão como \emph{don't care} no padrão, então o
-\texttt{asimut} calcula e não compara, e a conferência é visual.
-
 O sorteio é do instante, da posição e do tipo, não da origem do erro. O
 \texttt{emask} continua sendo uma entrada, e quem injeta o erro é o padrão.
 
