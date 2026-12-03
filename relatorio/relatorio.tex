@@ -744,29 +744,6 @@ $290\,700\lambda \times 307\,000\lambda$, ou \SI{348.8}{\micro\meter} $\times$
 \label{fig:padring}
 \end{figure}
 
-\newpage
-% =====================================================================
-\section{Conclusões}
-% =====================================================================
-
-O circuito faz o que propõe. Corrige erros simples (128 casos no
-\texttt{asimut}) e detecta qualquer erro duplo (448 casos também no \texttt{asimut}),
-sempre informando a síndrome. Lembrando que utilizamos o bit de paridade
-global devido ao fato de que, sem ele, o Hamming (7,4) entregaria dados
-errados quando dois bits chegam trocados.
-
-Alguns pontos do modelo final:
-
-\begin{enumerate}
-\item O custo do XOR domina a área e o atraso. Mais de 60\,\% das células
-são portas XOR, e a paridade global são oito XORS contínuos.
-
-\item A otimização chegou a piorar o circuito. O \texttt{loon} o piorou
-em \SI{7}{\%}, e a versão que mantivemos, a do \texttt{boog} em modo de
-atraso, gastou 23\,\% mais área para um ganho de \SI{15}{\pico\second}.
-Mantemos essa versão assumindo que 23\,\% a mais de área não seja um gargalo.
-\end{enumerate}
-
 % =====================================================================
 \section*{Como reproduzir}
 \addcontentsline{toc}{section}{Como reproduzir}
