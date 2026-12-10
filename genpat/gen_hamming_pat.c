@@ -1,7 +1,6 @@
 /* gen_hamming_pat.c
  *
- *  Gerador de padroes de teste (.pat) para o projeto Hamming (7,4)
- *  SECDED, usando a biblioteca genpat da Alliance (aula 17).
+ *  Gerador de padroes de teste (.pat) geralzona
  *
  *  Uso:
  *      genpat gen_hamming_pat          -> gera hamming_all.pat
@@ -10,7 +9,7 @@
  *  referencia independente do circuito. O valor marcado com "?" e' o que
  *  o asimut precisa reproduzir.
  *
- *  Cobertura que escolhemos:
+ *  Cobertura foi:
  *      - 16 palavras de dados sem erro                        (16 vetores)
  *      - 16 palavras x 8 posicoes de erro simples             (128 vetores)
  *      - 16 palavras x 28 pares de erro duplo                 (448 vetores)
@@ -245,7 +244,7 @@ int main(int argc, char *argv[])
 
   // 4) erro TRIPLO: limitacao do SECDED (parece erro simples)
   vetor(0x5, 0x07, 3, "e3_d5");
-  vetor(0xA, 0x81, 3, "e3_dA");
+  vetor(0xA, 0x0B, 3, "e3_dA");
   vetor(0xF, 0x2A, 3, "e3_dF");
 
   SAV_GENPAT();

@@ -261,10 +261,12 @@ paridade global é par ($P=0$). O circuito não corrige, levanta
 \label{sec:limitacao}
 
 Um código SECDED não corrige dois erros e não distingue, de forma inequívoca,
-três erros de um erro simples. Três bits errados também produzem $P=1$ e uma
-síndrome não nula. Nesse caso o circuito declara \texttt{err\_single} e aplica
-uma correção que piora a palavra. Essa limitação é documentada na
-Seção~\ref{sec:simulacao} com três vetores de teste.
+três erros de um erro simples. Três bits errados produzem sempre $P=1$, então
+o circuito declara \texttt{err\_single}. Se a síndrome for nula, ele trata o
+caso como erro no $p_0$ e não corrige nada, mas o dado sai errado. Se não for
+nula, ele inverte a posição indicada, o que acrescenta um quarto erro, e a
+palavra se afasta da transmitida. Os dois comportamentos aparecem na
+Seção~\ref{sec:simulacao}.
 
 \subsection{Definição de atraso e de frequência máxima}
 
@@ -687,9 +689,13 @@ cada execução mostra um dos dois casos. O
 \subsection{Erro triplo}
 
 Nos três vetores de erro triplo o circuito responde \texttt{err\_single}=1 e
-\texttt{err\_double}=0 e faz uma correção errada. É a limitação do qual falamos
-na Seção~\ref{sec:limitacao}. Um código SECDED não consegue diferenciar três erros
-de um erro simples.
+\texttt{err\_double}=0. Em dois deles, com as máscaras \texttt{0x07} e
+\texttt{0x2A}, a síndrome é nula e nenhuma correção é aplicada. O dado sai
+errado mesmo assim, porque um dos três erros caiu em um bit de dado. Com a
+máscara \texttt{0x0B} a síndrome é \texttt{111}, o circuito inverte a posição
+7, que estava certa, e a palavra passa a diferir em quatro bits da transmitida.
+É a limitação que discutimos na Seção~\ref{sec:limitacao}. Um código SECDED não
+consegue diferenciar três erros de um erro simples.
 
 % =====================================================================
 \section{Layout físico}
