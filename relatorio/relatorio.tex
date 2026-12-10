@@ -572,6 +572,12 @@ finas são sinais de 1 bit.}
 \label{fig:xpat}
 \end{figure}
 
+\begin{lstlisting}[style=shell,caption={Comandos da captura da Figura~\ref{fig:xpat}.}]
+genpat ../genpat/gen_hamming_demo     # erro simples
+asimut hamming_top_boog4 hamming_demo hamming_demo_res
+xpat -l hamming_demo_res
+\end{lstlisting}
+
 \paragraph{Erro duplo.}
 Com dois bits errados (\texttt{hamming\_demo2.pat}, oito pares sobre a palavra
 \texttt{0xA}) o circuito detecta mas não corrige. \texttt{err\_double}=1,
@@ -591,13 +597,10 @@ arbitrários (\texttt{B}, \texttt{9}, \texttt{F}, \texttt{3}, \ldots).}
 \label{fig:xpat-dup}
 \end{figure}
 
-\begin{lstlisting}[style=shell,caption={Comandos das capturas das Figuras~\ref{fig:xpat} e~\ref{fig:xpat-dup}.}]
-genpat ../genpat/gen_hamming_demo     # erro simples
+\begin{lstlisting}[style=shell,caption={Comandos da captura da Figura~\ref{fig:xpat-dup}.}]
 genpat ../genpat/gen_hamming_demo2    # erro duplo
-asimut hamming_top_boog4 hamming_demo hamming_demo_res
 asimut hamming_top_boog4 hamming_demo2 hamming_demo2_res
-xpat -l hamming_demo_res              # janela do erro simples
-xpat -l hamming_demo2_res             # janela do erro duplo
+xpat -l hamming_demo2_res
 \end{lstlisting}
 
 Como o \texttt{emask} é uma entrada, qualquer posição de erro, inclusive
