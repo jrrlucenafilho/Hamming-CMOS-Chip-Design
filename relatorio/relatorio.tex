@@ -665,12 +665,13 @@ O posicionamento e o roteamento usam o mesmo nome-base do netlist, já que as
 ferramentas da Alliance combinam o \texttt{.vst} (lógico) com o \texttt{.ap}
 (físico) pelo nome.
 
-\begin{lstlisting}[style=shell,caption={Posicionamento, roteamento, DRC, extração e LVS.}]
+\begin{lstlisting}[style=shell,caption={Posicionamento, roteamento, DRC, extração, LVS e visualização.}]
 ocp  -v hamming_top_boog4 hamming_top_boog4    # -> hamming_top_boog4.ap
 nero -v -2 hamming_top_boog4 hamming_top_r     # -> hamming_top_r.ap
 druc -v hamming_top_r                          # DRC  -> .drc vazio
 env MBK_OUT_LO=al cougar -v -ar hamming_top_r  # extracao com R e C -> .al
 lvx vst al hamming_top_boog4 hamming_top_r -a  # LVS
+graal -l hamming_top_r                         # layout no editor simbolico
 \end{lstlisting}
 
 \begin{table}[H]
