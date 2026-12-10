@@ -609,23 +609,27 @@ asimut hamming_top_boog4 hamming_random hamming_random_res
 xpat -l hamming_random_res
 \end{lstlisting}
 
-A leitura do gráfico segue cinco passos em cada caso.
+Para conferir o resultado na tela, são cinco passos em cada caso.
 
-\begin{lstlisting}[style=shell,caption={Leitura do erro simples.}]
-err_single = 1                    # numero impar de erros
-posicao = indice do bit em 1 do emask + 1
-rx difere de code nessa posicao
-syn = posicao                     # posicao 8 -> syn = 000
-dout = din                        # a correcao funcionou
-\end{lstlisting}
+\paragraph{Leitura do erro simples.}
+\begin{enumerate}
+  \item \texttt{err\_single} em 1 indica número ímpar de erros.
+  \item A posição é o índice do bit em 1 no \texttt{emask}, mais 1.
+  \item \texttt{rx} difere de \texttt{code} nessa posição.
+  \item \texttt{syn} deve dar essa posição. A posição 8, o \texttt{p0}, deixa
+        \texttt{syn} em 000.
+  \item \texttt{dout} deve voltar a ser igual a \texttt{din}.
+\end{enumerate}
 
-\begin{lstlisting}[style=shell,caption={Leitura do erro duplo.}]
-err_double = 1                    # dois erros detectados
-emask tem dois bits em 1
-rx difere de code nas duas posicoes
-syn = XOR das posicoes            # nao e uma posicao real
-dout = qualquer valor             # SECDED nao corrige dois erros
-\end{lstlisting}
+\paragraph{Leitura do erro duplo.}
+\begin{enumerate}
+  \item \texttt{err\_double} em 1 indica dois erros detectados.
+  \item O \texttt{emask} tem dois bits em 1.
+  \item \texttt{rx} difere de \texttt{code} nas duas posições.
+  \item \texttt{syn} é o XOR das posições, e não uma posição real.
+  \item \texttt{dout} assume um valor qualquer, porque o SECDED não corrige
+        dois erros.
+\end{enumerate}
 
 O sorteio é do instante, da posição e do tipo, não da origem do erro, então
 cada execução mostra um dos dois casos. O
