@@ -222,6 +222,41 @@ duplo a síndrome aponta para uma posição arbitrária. Aplicar a correção ne
 caso produziria um terceiro erro, portanto o circuito apenas levanta a
 bandeira \texttt{err\_double} e mantém o dado sem correção.
 
+\subsection{Exemplo numérico}
+
+Tomamos \texttt{din} = \texttt{A}, ou seja, $d_1=0$, $d_2=1$, $d_3=0$ e
+$d_4=1$. As paridades valem $p_1=0$, $p_2=1$, $p_3=0$ e $p_0=1$. Na ordem das
+posições a palavra é $0\,1\,0\,0\,1\,0\,1\,1$. O sinal \texttt{code} mostra a
+mesma palavra como \texttt{0xD2}, porque o vetor guarda $p_1$ no bit menos
+significativo e $p_0$ no mais significativo.
+
+\paragraph{Erro simples}
+A máscara \texttt{0x10} inverte a posição 5, que carrega $d_2$, e \texttt{rx}
+passa de \texttt{0xD2} para \texttt{0xC2}, isto é,
+$0\,1\,0\,0\,0\,0\,1\,1$ nas posições. A síndrome sai
+\begin{align*}
+s_1 &= 0\oplus0\oplus0\oplus1 = 1, \\
+s_2 &= 1\oplus0\oplus0\oplus1 = 0, \\
+s_3 &= 0\oplus0\oplus0\oplus1 = 1.
+\end{align*}
+Logo $s=101=5$, e a paridade global é ímpar ($P=1$). O circuito inverte a
+posição 5 de volta e entrega \texttt{dout} = \texttt{A}, \texttt{syn} =
+\texttt{101}, \texttt{err\_single} = 1 e \texttt{err\_double} = 0.
+
+\paragraph{Erro duplo}
+A máscara \texttt{0x30} inverte as posições 5 e 6, que carregam $d_2$ e $d_3$,
+e \texttt{rx} passa de \texttt{0xD2} para \texttt{0xE2}, isto é,
+$0\,1\,0\,0\,0\,1\,1\,1$ nas posições. A síndrome resultante é
+\begin{align*}
+s_1 &= 0\oplus0\oplus0\oplus1 = 1, \\
+s_2 &= 1\oplus0\oplus1\oplus1 = 1, \\
+s_3 &= 0\oplus0\oplus1\oplus1 = 0.
+\end{align*}
+Agora $s=011=3$, que aponta para a posição 3, onde não houve erro, e a
+paridade global é par ($P=0$). O circuito não corrige, levanta
+\texttt{err\_double} = 1, mantém \texttt{err\_single} = 0 e entrega
+\texttt{dout} = \texttt{C}, com $d_2$ e $d_3$ trocados.
+
 \subsection{Limitação inerente}
 \label{sec:limitacao}
 
