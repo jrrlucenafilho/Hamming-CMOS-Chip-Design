@@ -538,16 +538,16 @@ asimut hamming_top_boog4 hamming_all hamming_res_real
 
 \begin{table}[H]
 \centering
-\caption{Resultado das simulações (arquivo com 1191 padrões).}
+\caption{Resultado das simulações, todas sem erro (arquivo com 1191 padrões).}
 \label{tab:asimut}
-\begin{tabular}{@{}llrr@{}}
+\begin{tabular}{@{}llr@{}}
 \toprule
-Circuito & Modelo de atraso & padrões & erros \\
+Circuito & Modelo de atraso & padrões \\
 \midrule
-\texttt{hamming\_top} (VBE, antes da síntese) & zero (\texttt{-zd}) & 1191 & \textbf{0} \\
-\texttt{hamming\_top\_boog4} (VST, pós-síntese) & zero (\texttt{-zd}) & 1191 & \textbf{0} \\
-\texttt{hamming\_top\_boog4} & fixo \SI{1}{\nano\second} (\texttt{-fd 1}) & 1191 & \textbf{0} \\
-\texttt{hamming\_top\_boog4} & tabelado da \texttt{sxlib} & 1191 & \textbf{0} \\
+\texttt{hamming\_top} (VBE, antes da síntese) & zero (\texttt{-zd}) & 1191 \\
+\texttt{hamming\_top\_boog4} (VST, pós-síntese) & zero (\texttt{-zd}) & 1191 \\
+\texttt{hamming\_top\_boog4} & fixo \SI{1}{\nano\second} (\texttt{-fd 1}) & 1191 \\
+\texttt{hamming\_top\_boog4} & tabelado da \texttt{sxlib} & 1191 \\
 \bottomrule
 \end{tabular}
 \end{table}
