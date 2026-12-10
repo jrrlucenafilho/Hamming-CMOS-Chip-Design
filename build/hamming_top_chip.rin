@@ -1,5 +1,0 @@
-north ( p_ck p_code0 p_code1 p_code2 p_code3 p_code4 p_code5 p_code6 p_code7 p_err_single p_err_double )
-south ( p_dout0 p_dout1 p_dout2 p_dout3 p_vddeck0 p_vddick0 p_vssick0 p_vsseck0 p_syn0 p_syn1 p_syn2 )
-west ( p_din0 p_din1 p_din2 p_din3 p_emask0 p_emask1 p_emask2 p_emask3 )
-east ( p_emask4 p_emask5 p_emask6 p_emask7 p_rx0 p_rx1 p_rx2 p_rx3 p_rx4 p_rx5 p_rx6 p_rx7 )
-width ( vss 120 vdd 120 vsse 120 vdde 120 )
