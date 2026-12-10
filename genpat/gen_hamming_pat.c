@@ -6,18 +6,18 @@
  *  Uso:
  *      genpat gen_hamming_pat          -> gera hamming_all.pat
  *
- *  O programa calcula, em C, exatamente as mesmas equacoes do VHDL, o que
- *  permite comparar a saida esperada (valor com "?") com a simulacao.
+ *  Escrevi o modelo em C com as mesmas equacoes do VHDL para ter uma
+ *  referencia independente do circuito. O valor marcado com "?" e' o que
+ *  o asimut precisa reproduzir.
  *
- *  Estrutura dos vetores:
+ *  Cobertura que escolhi:
  *      - 16 palavras de dados sem erro                        (16 vetores)
  *      - 16 palavras x 8 posicoes de erro simples             (128 vetores)
  *      - 16 palavras x 28 pares de erro duplo                 (448 vetores)
  *      - 3 casos de erro triplo (documentam a limitacao)       (3 vetores)
  *
- *  Em erro duplo o dado de saida NAO e' definido pelo codigo (SECDED nao
- *  corrige dois erros), por isso "dout" recebe "*" (don't care) e apenas
- *  "err_double" e' verificado.
+ *  Em erro duplo o SECDED nao garante o dado, entao deixo "dout" como
+ *  don't care e confiro apenas "err_double".
  */
 
 #include <stdio.h>

@@ -1,7 +1,8 @@
 /* gen_hamming_demo2.c
  *
- *  Gera hamming_demo2.pat, a sequencia de erro duplo usada nas figuras
- *  do xpat: din fixo em 0xA e emask percorrendo oito pares de posicoes.
+ *  Gera hamming_demo2.pat, a sequencia de erro duplo que usei nas
+ *  figuras do xpat: din fixo em 0xA e emask percorrendo oito pares de
+ *  posicoes.
  *
  */
 

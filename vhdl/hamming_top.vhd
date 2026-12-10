@@ -11,22 +11,21 @@
 --                                                                                          --> err_double
 --                                                                                          --> syn(2:0)
 --
--- A mascara "emask" injeta erros de forma controlada, o que permite
--- demonstrar correcao e deteccao sem alterar o circuito:
+-- Usei a mascara "emask" para injetar erros de forma controlada, sem
+-- alterar o circuito. Assim da' para demonstrar correcao e deteccao:
 --
 --     emask = 00000000  -> nenhum erro
 --     emask com 1 bit   -> erro simples (corrigido)
 --     emask com 2 bits  -> erro duplo   (detectado, nao corrigido)
 --
--- Nota sobre a estrutura deste arquivo: esta e' a versao sem hierarquia
--- (uma unica entidade, sem componentes). O vasy nao achata o circuito:
--- com componentes ele gera um .vst estrutural e deixa a logica de
--- ligacao num .vbe separado. O boog consome o .vbe do circuito inteiro
--- (e nao le .vst), que nesse caso nao existe.
+-- Sobre a estrutura: mantive uma entidade unica, sem componentes. O vasy
+-- nao achata o circuito, entao com componentes ele geraria um .vst
+-- estrutural e deixaria a logica de ligacao num .vbe separado. Como o
+-- boog consome o .vbe do circuito inteiro e nao le .vst, esse .vbe
+-- separado nao existiria.
 --
--- As versoes modulares e comentadas bloco a bloco estao em
--- hamming_enc.vhd e hamming_dec.vhd (ambas sintetizaveis
--- individualmente com vasy). As equacoes aqui sao exatamente as mesmas.
+-- As versoes modulares estao em hamming_enc.vhd e hamming_dec.vhd, que
+-- sintetizei separadamente para conferir as equacoes. Aqui sao as mesmas.
 
 library IEEE;
 use IEEE.std_logic_1164.all;
