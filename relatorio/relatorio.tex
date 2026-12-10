@@ -28,6 +28,7 @@
 \captionsetup[table]{name=Tabela}
 \renewcommand{\figurename}{Figura}
 \renewcommand{\tablename}{Tabela}
+\renewcommand{\lstlistingname}{Listagem}
 \renewcommand{\refname}{Referências}
 \renewcommand{\contentsname}{Sumário}
 \renewcommand{\abstractname}{Resumo}
@@ -608,7 +609,26 @@ asimut hamming_top_boog4 hamming_random hamming_random_res
 xpat -l hamming_random_res
 \end{lstlisting}
 
-O sorteio é do instante, da posição e do tipo, não da origem do erro. O
+A leitura do gráfico segue cinco passos em cada caso.
+
+\begin{lstlisting}[style=shell,caption={Leitura do erro simples.}]
+err_single = 1                    # numero impar de erros
+posicao = indice do bit em 1 do emask + 1
+rx difere de code nessa posicao
+syn = posicao                     # posicao 8 -> syn = 000
+dout = din                        # a correcao funcionou
+\end{lstlisting}
+
+\begin{lstlisting}[style=shell,caption={Leitura do erro duplo.}]
+err_double = 1                    # dois erros detectados
+emask tem dois bits em 1
+rx difere de code nas duas posicoes
+syn = XOR das posicoes            # nao e uma posicao real
+dout = qualquer valor             # SECDED nao corrige dois erros
+\end{lstlisting}
+
+O sorteio é do instante, da posição e do tipo, não da origem do erro, então
+cada execução mostra um dos dois casos. O
 \texttt{emask} continua sendo uma entrada, e quem injeta o erro é o padrão.
 
 \subsection{Erro triplo}
