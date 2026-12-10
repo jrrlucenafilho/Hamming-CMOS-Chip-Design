@@ -556,7 +556,7 @@ VBE comportamental e VST sintetizado dão o mesmo resultado nos 595
 vetores, o que mostra que a síntese preservou a função.
 
 A Figura~\ref{fig:xpat} é a captura da janela do \texttt{xpat}, aberto
-sobre o resultado da simulação (\texttt{xpat -l hamming\_demo\_res}). É a leitura direta do simulador.
+sobre o resultado da simulação. É a leitura direta do simulador.
 \texttt{din} fica fixo em \texttt{A} e \texttt{emask}
 percorre as oito posições de erro simples, \texttt{syn} acompanha a posição do
 erro (1 a 7), \texttt{dout} permanece \texttt{A} e \texttt{err\_single}
@@ -590,6 +590,15 @@ não o garante.
 arbitrários (\texttt{B}, \texttt{9}, \texttt{F}, \texttt{3}, \ldots).}
 \label{fig:xpat-dup}
 \end{figure}
+
+\begin{lstlisting}[style=shell,caption={Comandos das capturas das Figuras~\ref{fig:xpat} e~\ref{fig:xpat-dup}.}]
+genpat ../genpat/gen_hamming_demo     # erro simples
+genpat ../genpat/gen_hamming_demo2    # erro duplo
+asimut hamming_top_boog4 hamming_demo hamming_demo_res
+asimut hamming_top_boog4 hamming_demo2 hamming_demo2_res
+xpat -l hamming_demo_res              # janela do erro simples
+xpat -l hamming_demo2_res             # janela do erro duplo
+\end{lstlisting}
 
 Como o \texttt{emask} é uma entrada, qualquer posição de erro, inclusive
 as ``aleatórias'' pedidas no enunciado, é obtida apenas mudando o valor
