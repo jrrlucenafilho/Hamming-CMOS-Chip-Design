@@ -3,29 +3,25 @@
 -- Circuito completo: codificador Hamming(7,4) + paridade global (SECDED)
 -- + canal com injecao de erro + decodificador com correcao.
 --
--- Diagrama de blocos:
---
 --     din(3:0) --> [ CODIFICADOR ] --> code(7:0) --+
 --                                                  |  XOR  --> rx(7:0) --> [ DECODIFICADOR ] --> dout(3:0)
 --                                     emask(7:0) --+                                        --> err_single
---                                                                                          --> err_double
 --                                                                                          --> syn(2:0)
---
--- Usei a mascara "emask" para injetar erros de forma controlada, sem
+-- Usamos a mascara "emask" para injetar erros de forma controlada, sem
 -- alterar o circuito. Assim da' para demonstrar correcao e deteccao:
 --
 --     emask = 00000000  -> nenhum erro
 --     emask com 1 bit   -> erro simples (corrigido)
 --     emask com 2 bits  -> erro duplo   (detectado, nao corrigido)
 --
--- Sobre a estrutura: mantive uma entidade unica, sem componentes. O vasy
+-- Sobre a estrutura: mantivemos uma entidade unica, sem componentes. O vasy
 -- nao achata o circuito, entao com componentes ele geraria um .vst
 -- estrutural e deixaria a logica de ligacao num .vbe separado. Como o
 -- boog consome o .vbe do circuito inteiro e nao le .vst, esse .vbe
 -- separado nao existiria.
 --
 -- As versoes modulares estao em hamming_enc.vhd e hamming_dec.vhd, que
--- sintetizei separadamente para conferir as equacoes. Aqui sao as mesmas.
+-- sintetizamos separadamente para conferir as equacoes. Aqui sao as mesmas.
 
 library IEEE;
 use IEEE.std_logic_1164.all;

@@ -22,7 +22,7 @@
 -- detecta 2 erros. Com p0 (8 bits no total) o codigo vira SECDED:
 -- corrige 1 erro (SEC) e detecta 2 erros (DED).
 --
--- Escrevi tudo em VHDL dataflow, que e' o subconjunto aceito pelo vasy,
+-- Escrevemos tudo em VHDL dataflow, que e' o subconjunto aceito pelo vasy,
 -- sem process e sem numeric_std.
 
 library IEEE;

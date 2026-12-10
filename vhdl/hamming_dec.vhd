@@ -25,7 +25,7 @@
 --    s != 0, par = 1 -> erro simples: corrige o bit indicado por s
 --    s != 0, par = 0 -> erro duplo: NAO corrige, apenas sinaliza
 --
--- So' aplico a correcao quando par = 1 (numero impar de erros). Num erro
+-- So' aplicamos a correcao quando par = 1 (numero impar de erros). Num erro
 -- duplo a sindrome aponta para uma posicao qualquer, sem relacao com os
 -- bits realmente errados, e corrigir ali pioraria a palavra.
 

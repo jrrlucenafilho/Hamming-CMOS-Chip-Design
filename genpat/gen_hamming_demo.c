@@ -1,6 +1,6 @@
 /* gen_hamming_demo.c
  *
- *  Gera hamming_demo.pat, a sequencia de erro simples que usei nas
+ *  Gera hamming_demo.pat, a sequencia de erro simples que usamos nas
  *  figuras do xpat: din fixo em 0xA e emask percorrendo as oito posicoes.
  *
  */

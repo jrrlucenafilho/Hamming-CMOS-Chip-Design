@@ -1,11 +1,11 @@
 /* gen_hamming_random.c
  *
  *  Gera hamming_random.pat: quarenta palavras em instantes irregulares,
- *  com um erro injetado num vetor sorteado. Sorteio tambem se o erro e'
+ *  com um erro injetado num vetor sorteado. Sorteamos tambem se o erro e'
  *  simples ou duplo. A semente usa o relogio e o identificador do
  *  processo, entao duas execucoes seguidas ja escolhem outra coisa.
  *
- *  Deixei as saidas como don't care porque o que interessa aqui e' o
+ *  Deixamos as saidas como don't care porque o que interessa aqui e' o
  *  valor que o asimut calcula.
  */
 

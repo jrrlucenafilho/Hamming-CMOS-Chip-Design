@@ -1,7 +1,7 @@
 /* hamming_top_chip.c
  *
  *  Chip completo: o nucleo (hamming_top_core) mais o pad ring da padlib.
- *  Montei seguindo o roteiro da Aula 18.
+ *  Montamos seguindo o roteiro da Aula 18.
  */
 
 #include <genlib.h>
