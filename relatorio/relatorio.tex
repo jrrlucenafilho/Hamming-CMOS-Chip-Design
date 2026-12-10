@@ -746,13 +746,6 @@ $f_{\max} = 1/t_{pd} = \SI{300}{\mega\hertz}$.
 \label{sec:padring}
 % =====================================================================
 
-O núcleo termina nos conectores da \emph{abutment box}, sem nenhuma ligação
-com o exterior. Para virar um chip ele precisa de pads, as superfícies de metal
-onde os fios de ouro da encapsulagem são soldados, e do anel de alimentação e
-proteção que os cerca. Esse conjunto é o pad ring.
-
-O fluxo tem cinco etapas, depois de copiar as fontes e a padlib para o diretório de trabalho.
-
 \begin{lstlisting}[style=shell,caption={Construção do pad ring sobre o núcleo roteado.}]
 export MBK_CATA_LIB="$MBK_CATA_LIB:$ALLIANCE_TOP/cells/padlib"
 export MBK_CATAL_NAME=CATAL
