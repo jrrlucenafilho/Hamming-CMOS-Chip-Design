@@ -108,7 +108,7 @@ begin
   f5 <= (     s(2)) and (     s(1)) and (not s(0));
   f6 <= (     s(2)) and (     s(1)) and (     s(0));
 
-  -- correcao: so' quando "par" = 1 (numero impar de erros).
+  -- correcao: so quando "par" = 1 (numero impar de erros).
   -- r(7) = p0 nunca precisa ser corrigido.
   rc(0) <= r(0) xor (f0 and par);
   rc(1) <= r(1) xor (f1 and par);
