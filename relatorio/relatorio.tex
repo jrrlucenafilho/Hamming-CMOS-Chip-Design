@@ -471,9 +471,7 @@ Alliance entrega sozinho.
 \subsection{Geração dos padrões com \texttt{genpat}}
 
 O programa \texttt{gen\_hamming\_pat.c} cria o arquivo de patterns.
-Testando todos os casos do circuito. A execução é
-\texttt{genpat ../genpat/gen\_hamming\_pat}, que grava \texttt{hamming\_all.pat}
-com os 595 vetores da Tabela~\ref{tab:cobertura}.
+Testando todos os casos do circuito.
 
 A Tabela~\ref{tab:sinais} lista os sinais que o padrão excita e observa, na
 ordem em que aparecem no \texttt{.pat} e no \texttt{xpat}.
@@ -522,7 +520,9 @@ Total & 595 vetores & \num{1191} padrões com as transições \\
 
 O mesmo arquivo de padrões foi aplicado em quatro configurações.
 
-\begin{lstlisting}[style=shell,caption={Comandos das quatro simulações da Tabela~\ref{tab:asimut}.}]
+\begin{lstlisting}[style=shell,caption={Geração do padrão e comandos das quatro simulações da Tabela~\ref{tab:asimut}.}]
+genpat ../genpat/gen_hamming_pat   # gera hamming_all.pat
+
 # VBE, antes da sintese (atraso zero)
 asimut -b -zd hamming_top hamming_all hamming_res_b
 
