@@ -94,16 +94,19 @@ número em hexadecimal aparece com a ordem das posições invertida. Para
 \section{Erro simples}
 % =====================================================================
 
-Para \texttt{din} = \texttt{A} temos $d_1=0$, $d_2=1$, $d_3=0$ e $d_4=1$.
-As paridades valem
+Para \texttt{din} = \texttt{A} = $1010$ temos $d_1=0$, $d_2=1$, $d_3=0$ e
+$d_4=1$. As paridades valem
 \begin{align*}
 p_1 &= 0\oplus1\oplus1 = 0, & p_2 &= 0\oplus0\oplus1 = 1, \\
 p_3 &= 1\oplus0\oplus1 = 0, & p_0 &= 0\oplus1\oplus0\oplus1\oplus0\oplus1\oplus0 = 1.
 \end{align*}
 
-A palavra transmitida é $0\,1\,0\,0\,1\,0\,1\,1$, ou \texttt{0xD2}. A
-máscara \texttt{0x10} inverte a posição 5, que carrega $d_2$. O receptor vê
-$r = 0\,1\,0\,0\,0\,0\,1\,1$, ou \texttt{0xC2}, e calcula
+A palavra transmitida é, na ordem das posições,
+$0\,1\,0\,0\,1\,0\,1\,1$, que é \texttt{code} = \texttt{0xD2} =
+$1101\,0010$. A máscara \texttt{0x10} = $0001\,0000$ inverte a posição 5,
+que carrega $d_2$. O receptor vê, na mesma ordem,
+$r = 0\,1\,0\,0\,0\,0\,1\,1$, que é \texttt{rx} = \texttt{0xC2} =
+$1100\,0010$, e calcula
 \begin{align*}
 s_1 &= 0\oplus0\oplus0\oplus1 = 1, & s_2 &= 1\oplus0\oplus0\oplus1 = 0, \\
 s_3 &= 0\oplus0\oplus0\oplus1 = 1.
@@ -123,9 +126,10 @@ devolve \texttt{rx}=\texttt{0xC2}, \texttt{syn}=\texttt{101},
 \section{Erro duplo}
 % =====================================================================
 
-A máscara \texttt{0x30} inverte as posições 5 e 6, que carregam $d_2$ e
-$d_3$. O receptor vê $r = 0\,1\,0\,0\,0\,1\,1\,1$, ou \texttt{0xE2}, e
-calcula
+A mesma palavra recebe a máscara \texttt{0x30} = $0011\,0000$, que inverte
+as posições 5 e 6, onde ficam $d_2$ e $d_3$. O receptor vê, na ordem das
+posições, $r = 0\,1\,0\,0\,0\,1\,1\,1$, que é \texttt{rx} = \texttt{0xE2} =
+$1110\,0010$, e calcula
 \begin{align*}
 s_1 &= 0\oplus0\oplus0\oplus1 = 1, & s_2 &= 1\oplus0\oplus1\oplus1 = 1, \\
 s_3 &= 0\oplus0\oplus1\oplus1 = 0.
