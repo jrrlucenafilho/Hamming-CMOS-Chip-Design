@@ -59,8 +59,7 @@ r_5 &= d_2 \oplus m_5, & r_6 &= d_3 \oplus m_6, &
 r_7 &= d_4 \oplus m_7, & r_8 &= p_0 \oplus m_8.
 \end{align*}
 
-Com $m_i = 0$ a XOR devolve o próprio bit e $r_i = c_i$. A sinalização usa a
-síndrome com a paridade: $\texttt{any} = s_1 \vee s_2 \vee s_3$,
+As bandeiras são $\texttt{any} = s_1 \vee s_2 \vee s_3$,
 $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$.
 
 % =====================================================================
@@ -80,7 +79,10 @@ $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$
   = \texttt{0xD2} = 1101\,0010 \\
 \text{receptor}\quad
 & \texttt{rx} = \texttt{0xC2} = 1100\,0010 = 0\,1\,0\,0\,0\,0\,1\,1 \\
-& r_5 = c_5 \oplus m_5 = 1 \oplus 1 = 0, \quad r_i = c_i \ (i \neq 5) \\
+& r_1 = 0\oplus0 = 0, \quad r_2 = 1\oplus0 = 1, \quad
+  r_3 = 0\oplus0 = 0, \quad r_4 = 0\oplus0 = 0 \\
+& r_5 = 1\oplus1 = 0, \quad r_6 = 0\oplus0 = 0, \quad
+  r_7 = 1\oplus0 = 1, \quad r_8 = 1\oplus0 = 1 \\
 \text{síndrome}\quad
 & s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
   s_2 = 1\oplus0\oplus0\oplus1 = 0 \\
@@ -112,8 +114,10 @@ $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$
   = \texttt{0xD2} = 1101\,0010 \\
 \text{receptor}\quad
 & \texttt{rx} = \texttt{0xE2} = 1110\,0010 = 0\,1\,0\,0\,0\,1\,1\,1 \\
-& r_5 = c_5 \oplus m_5 = 1 \oplus 1 = 0, \quad
-  r_6 = c_6 \oplus m_6 = 0 \oplus 1 = 1 \\
+& r_1 = 0\oplus0 = 0, \quad r_2 = 1\oplus0 = 1, \quad
+  r_3 = 0\oplus0 = 0, \quad r_4 = 0\oplus0 = 0 \\
+& r_5 = 1\oplus1 = 0, \quad r_6 = 0\oplus1 = 1, \quad
+  r_7 = 1\oplus0 = 1, \quad r_8 = 1\oplus0 = 1 \\
 \text{síndrome}\quad
 & s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
   s_2 = 1\oplus0\oplus1\oplus1 = 1 \\
