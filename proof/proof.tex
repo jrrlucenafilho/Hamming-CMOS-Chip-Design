@@ -47,7 +47,10 @@ s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7, &
 P &= r_1 \oplus r_2 \oplus \cdots \oplus r_8.
 \end{align*}
 
-O \texttt{code} traz $p_1$ no bit 0 e $p_0$ no bit 7.
+O \texttt{code} traz $p_1$ no bit 0 e $p_0$ no bit 7. Os $r_i$ são os bits
+da palavra recebida: $r_i$ é a posição $i$ de \texttt{rx}, que o canal monta
+como $r_i = c_i \oplus m_i$, com $c_i$ e $m_i$ nas posições $i$ do
+\texttt{code} e da máscara.
 
 % =====================================================================
 \section{Erro simples}
