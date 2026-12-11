@@ -3,7 +3,7 @@
 %
 %  Compilar com pdflatex proof.tex (duas vezes)
 % =====================================================================
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -47,10 +47,18 @@ s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7, &
 P &= r_1 \oplus r_2 \oplus \cdots \oplus r_8.
 \end{align*}
 
-O \texttt{code} traz $p_1$ no bit 0 e $p_0$ no bit 7. Os $r_i$ são os bits
-da palavra recebida: $r_i$ é a posição $i$ de \texttt{rx}, que o canal monta
-como $r_i = c_i \oplus m_i$, com $c_i$ e $m_i$ nas posições $i$ do
-\texttt{code} e da máscara.
+O \texttt{code} traz $p_1$ no bit 0 e $p_0$ no bit 7. O canal é uma porta
+XOR por posição entre esse vetor e a máscara $m$, e o que chega é
+\texttt{rx}:
+
+\begin{align*}
+r_1 &= p_1 \oplus m_1, & r_2 &= p_2 \oplus m_2, &
+r_3 &= d_1 \oplus m_3, & r_4 &= p_3 \oplus m_4, \\
+r_5 &= d_2 \oplus m_5, & r_6 &= d_3 \oplus m_6, &
+r_7 &= d_4 \oplus m_7, & r_8 &= p_0 \oplus m_8.
+\end{align*}
+
+Com $m_i = 0$ a XOR devolve o próprio bit e $r_i = c_i$.
 
 % =====================================================================
 \section{Erro simples}
@@ -68,6 +76,7 @@ como $r_i = c_i \oplus m_i$, com $c_i$ e $m_i$ nas posições $i$ do
 & \texttt{code} = \texttt{0xD2} = 1101\,0010 \\
 \text{receptor}\quad
 & \texttt{rx} = \texttt{0xC2} = 1100\,0010 \\
+& r_5 = c_5 \oplus m_5 = 1 \oplus 1 = 0, \quad r_i = c_i \ (i \neq 5) \\
 \text{síndrome}\quad
 & s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
   s_2 = 1\oplus0\oplus0\oplus1 = 0 \\
@@ -96,6 +105,8 @@ como $r_i = c_i \oplus m_i$, com $c_i$ e $m_i$ nas posições $i$ do
 & \texttt{code} = \texttt{0xD2} = 1101\,0010 \\
 \text{receptor}\quad
 & \texttt{rx} = \texttt{0xE2} = 1110\,0010 \\
+& r_5 = c_5 \oplus m_5 = 1 \oplus 1 = 0, \quad
+  r_6 = c_6 \oplus m_6 = 0 \oplus 1 = 1 \\
 \text{síndrome}\quad
 & s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
   s_2 = 1\oplus0\oplus1\oplus1 = 1 \\
