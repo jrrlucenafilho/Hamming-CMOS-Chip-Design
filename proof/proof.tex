@@ -58,7 +58,9 @@ r_5 &= d_2 \oplus m_5, & r_6 &= d_3 \oplus m_6, &
 r_7 &= d_4 \oplus m_7, & r_8 &= p_0 \oplus m_8.
 \end{align*}
 
-Com $m_i = 0$ a XOR devolve o próprio bit e $r_i = c_i$.
+Com $m_i = 0$ a XOR devolve o próprio bit e $r_i = c_i$. A sinalização usa a
+síndrome com a paridade: $\texttt{err\_single} = P$, e
+$\texttt{err\_double} = (s \neq 000) \wedge \neg P$.
 
 % =====================================================================
 \section{Erro simples}
@@ -88,7 +90,8 @@ Com $m_i = 0$ a XOR devolve o próprio bit e $r_i = c_i$.
 & s \neq 0,\ P = 1 \;\Rightarrow\; \text{corrige } r_5 \\
 \text{saída}\quad
 & \texttt{dout} = \texttt{A} = 1010, \quad \texttt{syn} = 101 \\
-& \texttt{err\_single} = 1, \quad \texttt{err\_double} = 0 \\
+& \texttt{err\_single} = P = 1, \quad
+  \texttt{err\_double} = (s \neq 000) \wedge \neg P = 1 \wedge 0 = 0 \\
 \text{xpat}\quad
 & \texttt{xpat -l hamming\_proof1\_res} \quad \text{em \texttt{proof/build}}
 \end{align*}
@@ -118,7 +121,8 @@ Com $m_i = 0$ a XOR devolve o próprio bit e $r_i = c_i$.
 & s \neq 0,\ P = 0 \;\Rightarrow\; \text{não corrige} \\
 \text{saída}\quad
 & \texttt{dout} = \texttt{C} = 1100, \quad \texttt{syn} = 011 \\
-& \texttt{err\_single} = 0, \quad \texttt{err\_double} = 1 \\
+& \texttt{err\_single} = P = 0, \quad
+  \texttt{err\_double} = (s \neq 000) \wedge \neg P = 1 \wedge 1 = 1 \\
 \text{xpat}\quad
 & \texttt{xpat -l hamming\_proof2\_res} \quad \text{em \texttt{proof/build}}
 \end{align*}
