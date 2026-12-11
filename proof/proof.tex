@@ -94,7 +94,8 @@ $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$
 & \texttt{any} = s_1 \vee s_2 \vee s_3 = 1 \vee 0 \vee 1 = 1,\ P = 1
   \;\Rightarrow\; \text{corrige } r_5\!: 0 \oplus 1 = 1 \\
 \text{saída}\quad
-& \texttt{dout} = 1010, \quad \texttt{syn} = 101 \\
+& \texttt{dout} = d_1d_2d_3d_4 = 0,1,0,1 = 1010, \quad
+  \texttt{syn} = 101 \\
 & \texttt{err\_single} = P = 1, \quad
   \texttt{err\_double} = \texttt{any} \wedge \neg 1 = 1 \wedge 0 = 0 \\
 \text{xpat}\quad
@@ -127,9 +128,10 @@ $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$
 & P = 0\oplus1\oplus0\oplus0\oplus0\oplus1\oplus1\oplus1 = 0 \\
 \text{decisão}\quad
 & \texttt{any} = s_1 \vee s_2 \vee s_3 = 1 \vee 1 \vee 0 = 1,\ P = 0
-  \;\Rightarrow\; \text{não corrige} \\
+  \;\Rightarrow\; \text{não corrige},\ rc = r \\
 \text{saída}\quad
-& \texttt{dout} = 1100, \quad \texttt{syn} = 011 \\
+& \texttt{dout} = d_1d_2d_3d_4 = 0,0,1,1 = 1100, \quad
+  \texttt{syn} = 011 \\
 & \texttt{err\_single} = P = 0, \quad
   \texttt{err\_double} = \texttt{any} \wedge \neg 0 = 1 \wedge 1 = 1 \\
 \text{xpat}\quad
