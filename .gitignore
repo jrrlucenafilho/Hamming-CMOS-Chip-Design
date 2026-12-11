@@ -8,6 +8,10 @@ proof/*.aux
 proof/*.log
 proof/*.out
 
+# padroes e resultados das simulacoes dos exemplos
+proof/build/*
+!proof/build/.gitkeep
+
 # copies made by the flow (vasy only reads .vhd from the cwd,
 # and the .lax files are copied from synth/)
 build/*.vhd
