@@ -69,7 +69,7 @@ $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$
 
 \begin{align*}
 \text{entrada}\quad
-& \texttt{din} = \texttt{A} = 1010, \quad
+& \texttt{din} = \texttt{A} = 1010 = d_4d_3d_2d_1, \quad
   \texttt{emask} = \texttt{0x10} = 0001\,0000 \\
 \text{transmissor}\quad
 & p_1 = 0\oplus1\oplus1 = 0, \quad
@@ -79,13 +79,13 @@ $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$
 & \texttt{code} = p_1p_2d_1p_3d_2d_3d_4p_0 = 0\,1\,0\,0\,1\,0\,1\,1
   = \texttt{0xD2} = 1101\,0010 \\
 \text{receptor}\quad
-& \texttt{rx} = \texttt{0xC2} = 1100\,0010 \\
+& \texttt{rx} = \texttt{0xC2} = 1100\,0010 = 0\,1\,0\,0\,0\,0\,1\,1 \\
 & r_5 = c_5 \oplus m_5 = 1 \oplus 1 = 0, \quad r_i = c_i \ (i \neq 5) \\
 \text{síndrome}\quad
 & s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
   s_2 = 1\oplus0\oplus0\oplus1 = 0 \\
 & s_3 = 0\oplus0\oplus0\oplus1 = 1, \quad
-  s = 101 = 5 \\
+  s = s_3s_2s_1 = 101 = 5 \\
 \text{paridade}\quad
 & P = 0\oplus1\oplus0\oplus0\oplus0\oplus0\oplus1\oplus1 = 1 \\
 \text{decisão}\quad
@@ -105,20 +105,20 @@ $\texttt{err\_single} = P$ e $\texttt{err\_double} = \texttt{any} \wedge \neg P$
 
 \begin{align*}
 \text{entrada}\quad
-& \texttt{din} = \texttt{A} = 1010, \quad
+& \texttt{din} = \texttt{A} = 1010 = d_4d_3d_2d_1, \quad
   \texttt{emask} = \texttt{0x30} = 0011\,0000 \\
 \text{transmissor}\quad
 & \texttt{code} = p_1p_2d_1p_3d_2d_3d_4p_0 = 0\,1\,0\,0\,1\,0\,1\,1
   = \texttt{0xD2} = 1101\,0010 \\
 \text{receptor}\quad
-& \texttt{rx} = \texttt{0xE2} = 1110\,0010 \\
+& \texttt{rx} = \texttt{0xE2} = 1110\,0010 = 0\,1\,0\,0\,0\,1\,1\,1 \\
 & r_5 = c_5 \oplus m_5 = 1 \oplus 1 = 0, \quad
   r_6 = c_6 \oplus m_6 = 0 \oplus 1 = 1 \\
 \text{síndrome}\quad
 & s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
   s_2 = 1\oplus0\oplus1\oplus1 = 1 \\
 & s_3 = 0\oplus0\oplus1\oplus1 = 0, \quad
-  s = 011 = 3 \\
+  s = s_3s_2s_1 = 011 = 3 \\
 \text{paridade}\quad
 & P = 0\oplus1\oplus0\oplus0\oplus0\oplus1\oplus1\oplus1 = 0 \\
 \text{decisão}\quad
