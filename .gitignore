@@ -4,6 +4,9 @@ relatorio/*.log
 relatorio/*.out
 relatorio/*.toc
 relatorio/*.synctex.gz
+proof/*.aux
+proof/*.log
+proof/*.out
 
 # copies made by the flow (vasy only reads .vhd from the cwd,
 # and the .lax files are copied from synth/)
