@@ -175,6 +175,7 @@ synth/      boog and loon parameters (.lax)
 figuras/    report figures
 docs/img/   images used in this README
 relatorio/  LaTeX source and PDF
+proof/      numeric check of the worked examples and a hex/bin converter
 build/      flow artifacts (.vbe, .vst, .ap, .pat)
 ```
 
@@ -238,8 +239,21 @@ graal -l hamming_top_r        # layout in the symbolic editor
 
 ## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 15 pages, in Portuguese,
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 16 pages, in Portuguese,
 with the design decisions, the measurements and the flow listings.
+
+[`proof/proof.pdf`](proof/proof.pdf) — one page that redoes the single and
+double error examples with the formulas from the report, next to the values
+the simulation returns. `proof/build` holds the patterns for those two cases.
+
+`proof/conversor/conversor.py` is a small two field converter between
+hexadecimal and binary, made to follow the bit strings of the report. It needs
+PySide6.
+
+```bash
+python3 proof/conversor/conversor.py             # window
+python3 proof/conversor/conversor.py --selftest  # checks without a screen
+```
 
 ## Environment
 
