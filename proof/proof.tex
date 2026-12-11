@@ -84,7 +84,9 @@ O \texttt{code} traz $p_1$ no bit 0 e $p_0$ no bit 7.
 & s \neq 0,\ P = 1 \;\Rightarrow\; \text{corrige } r_5 \\
 \text{saída}\quad
 & \texttt{dout} = \texttt{A} = 1010, \quad \texttt{syn} = 101 \\
-& \texttt{err\_single} = 1, \quad \texttt{err\_double} = 0
+& \texttt{err\_single} = 1, \quad \texttt{err\_double} = 0 \\
+\text{xpat}\quad
+& \texttt{xpat -l hamming\_proof1\_res} \quad \text{em \texttt{proof/build}}
 \end{align*}
 
 % =====================================================================
@@ -110,10 +112,11 @@ O \texttt{code} traz $p_1$ no bit 0 e $p_0$ no bit 7.
 & s \neq 0,\ P = 0 \;\Rightarrow\; \text{não corrige} \\
 \text{saída}\quad
 & \texttt{dout} = \texttt{C} = 1100, \quad \texttt{syn} = 011 \\
-& \texttt{err\_single} = 0, \quad \texttt{err\_double} = 1
+& \texttt{err\_single} = 0, \quad \texttt{err\_double} = 1 \\
+\text{xpat}\quad
+& \texttt{xpat -l hamming\_proof2\_res} \quad \text{em \texttt{proof/build}}
 \end{align*}
 
-Os valores de saída são os do \texttt{hamming\_all.pat}, com retorno 0 nas
-quatro simulações.
+Saídas conferidas pelo \texttt{asimut} nos dois padrões, com retorno 0.
 
 \end{document}
