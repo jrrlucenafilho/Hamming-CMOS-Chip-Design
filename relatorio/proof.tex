@@ -11,34 +11,29 @@
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{amsmath}
 \usepackage{booktabs}
-\usepackage{caption}
-\usepackage{float}
+\usepackage{titlesec}
 \usepackage[hidelinks]{hyperref}
 
-\captionsetup{font=small,labelfont=bf}
-\captionsetup[table]{name=Tabela}
-\renewcommand{\tablename}{Tabela}
-\setlength{\parskip}{0.35em}
+\setlength{\parskip}{0.2em}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\titlespacing*{\section}{0pt}{2ex plus 0.5ex minus 0.2ex}{1ex}
 
 \begin{document}
 
-\title{Verificação numérica do Hamming (7,4) SECDED}
-\author{Introdução à Microeletrônica - DSC/CI - UFPB\\
+\begin{center}
+{\Large Verificação numérica do Hamming (7,4) SECDED}\\[4pt]
+{\small Introdução à Microeletrônica - DSC/CI - UFPB\\
 Grupo: José Ricardo Rodrigues de Lucena, José Natanael Bezerra Lopes}
-\date{}
-\maketitle
+\end{center}
 
-As equações são as da Seção 2 do relatório. Os dois casos usam
-\texttt{din} = \texttt{A} e as máscaras já presentes em
-\texttt{hamming\_all.pat}, então cada conta pode ser conferida contra a
-simulação.
+\vspace{0.5em}
 
 % =====================================================================
-\section{As equações}
+\section{Convenções}
 % =====================================================================
-
-A palavra tem oito posições. As posições 1, 2 e 4 levam as paridades do
-Hamming e a posição 8 leva a paridade global.
 
 \begin{center}
 \begin{tabular}{@{}lcccccccc@{}}
@@ -49,132 +44,76 @@ bit & $p_1$ & $p_2$ & $d_1$ & $p_3$ & $d_2$ & $d_3$ & $d_4$ & $p_0$ \\
 \end{tabular}
 \end{center}
 
-\noindent
-No transmissor,
 \begin{align*}
-p_1 &= d_1 \oplus d_2 \oplus d_4, \\
+p_1 &= d_1 \oplus d_2 \oplus d_4, &
 p_2 &= d_1 \oplus d_3 \oplus d_4, \\
-p_3 &= d_2 \oplus d_3 \oplus d_4, \\
-p_0 &= d_1 \oplus d_2 \oplus d_3 \oplus d_4 \oplus p_1 \oplus p_2 \oplus p_3.
-\end{align*}
-
-No receptor, com a palavra recebida $r_1 \ldots r_8$,
-\begin{align*}
-s_1 &= r_1 \oplus r_3 \oplus r_5 \oplus r_7, \\
+p_3 &= d_2 \oplus d_3 \oplus d_4, &
+p_0 &= d_1 \oplus d_2 \oplus d_3 \oplus d_4 \oplus p_1 \oplus p_2 \oplus p_3, \\
+s_1 &= r_1 \oplus r_3 \oplus r_5 \oplus r_7, &
 s_2 &= r_2 \oplus r_3 \oplus r_6 \oplus r_7, \\
-s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7, \\
-P   &= r_1 \oplus r_2 \oplus \cdots \oplus r_8.
+s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7, &
+P &= r_1 \oplus r_2 \oplus \cdots \oplus r_8.
 \end{align*}
 
-O valor $s = s_3s_2s_1$ é a posição do erro quando há um único erro. A
-decisão usa $s$ e $P$ conforme a Tabela~\ref{tab:decisao}.
-
-\begin{table}[H]
-\centering
-\caption{Regra de decisão.}
-\label{tab:decisao}
-\begin{tabular}{@{}cccc@{}}
-\toprule
-$s$ & $P$ & Interpretação & Ação \\
-\midrule
-$000$ & 0 & sem erro & dado válido \\
-$000$ & 1 & erro no $p_0$ & dado válido, sinaliza \\
-$\neq 000$ & 1 & erro simples & corrige a posição $s$ \\
-$\neq 000$ & 0 & erro duplo & não corrige, sinaliza \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-O sinal \texttt{code} guarda $p_1$ no bit menos significativo, então o
-número em hexadecimal aparece com a ordem das posições invertida. Para
-\texttt{din} = \texttt{A}, a palavra $01001011$ na ordem das posições é
-\texttt{0xD2}.
+O \texttt{code} traz $p_1$ no bit 0 e $p_0$ no bit 7.
 
 % =====================================================================
 \section{Erro simples}
 % =====================================================================
 
-Para \texttt{din} = \texttt{A} = $1010$ temos $d_1=0$, $d_2=1$, $d_3=0$ e
-$d_4=1$. As paridades valem
 \begin{align*}
-p_1 &= 0\oplus1\oplus1 = 0, & p_2 &= 0\oplus0\oplus1 = 1, \\
-p_3 &= 1\oplus0\oplus1 = 0, & p_0 &= 0\oplus1\oplus0\oplus1\oplus0\oplus1\oplus0 = 1.
+\text{entrada}\quad
+& \texttt{din} = \texttt{A} = 1010, \quad
+  \texttt{emask} = \texttt{0x10} = 0001\,0000 \\
+\text{transmissor}\quad
+& p_1 = 0\oplus1\oplus1 = 0, \quad
+  p_2 = 0\oplus0\oplus1 = 1 \\
+& p_3 = 1\oplus0\oplus1 = 0, \quad
+  p_0 = 0\oplus1\oplus0\oplus1\oplus0\oplus1\oplus0 = 1 \\
+& \texttt{code} = \texttt{0xD2} = 1101\,0010 \\
+\text{receptor}\quad
+& \texttt{rx} = \texttt{0xC2} = 1100\,0010 \\
+\text{síndrome}\quad
+& s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
+  s_2 = 1\oplus0\oplus0\oplus1 = 0 \\
+& s_3 = 0\oplus0\oplus0\oplus1 = 1, \quad
+  s = 101 = 5 \\
+\text{paridade}\quad
+& P = 0\oplus1\oplus0\oplus0\oplus0\oplus0\oplus1\oplus1 = 1 \\
+\text{decisão}\quad
+& s \neq 0,\ P = 1 \;\Rightarrow\; \text{corrige } r_5 \\
+\text{saída}\quad
+& \texttt{dout} = \texttt{A} = 1010, \quad \texttt{syn} = 101 \\
+& \texttt{err\_single} = 1, \quad \texttt{err\_double} = 0
 \end{align*}
-
-A palavra transmitida é, na ordem das posições,
-$0\,1\,0\,0\,1\,0\,1\,1$, que é \texttt{code} = \texttt{0xD2} =
-$1101\,0010$. A máscara \texttt{0x10} = $0001\,0000$ inverte a posição 5,
-que carrega $d_2$. O receptor vê, na mesma ordem,
-$r = 0\,1\,0\,0\,0\,0\,1\,1$, que é \texttt{rx} = \texttt{0xC2} =
-$1100\,0010$, e calcula
-\begin{align*}
-s_1 &= 0\oplus0\oplus0\oplus1 = 1, & s_2 &= 1\oplus0\oplus0\oplus1 = 0, \\
-s_3 &= 0\oplus0\oplus0\oplus1 = 1.
-\end{align*}
-
-Logo $s = 101 = 5$, que é exatamente a posição alterada. A paridade global
-é
-\begin{equation*}
-P = 0\oplus1\oplus0\oplus0\oplus0\oplus0\oplus1\oplus1 = 1,
-\end{equation*}
-o que confirma um número ímpar de erros. O circuito inverte a posição 5 e
-entrega $d_1d_2d_3d_4 = 1010$, ou \texttt{dout} = \texttt{A}. A simulação
-devolve \texttt{rx}=\texttt{0xC2}, \texttt{syn}=\texttt{101},
-\texttt{err\_single}=1 e \texttt{err\_double}=0.
 
 % =====================================================================
 \section{Erro duplo}
 % =====================================================================
 
-A mesma palavra recebe a máscara \texttt{0x30} = $0011\,0000$, que inverte
-as posições 5 e 6, onde ficam $d_2$ e $d_3$. O receptor vê, na ordem das
-posições, $r = 0\,1\,0\,0\,0\,1\,1\,1$, que é \texttt{rx} = \texttt{0xE2} =
-$1110\,0010$, e calcula
 \begin{align*}
-s_1 &= 0\oplus0\oplus0\oplus1 = 1, & s_2 &= 1\oplus0\oplus1\oplus1 = 1, \\
-s_3 &= 0\oplus0\oplus1\oplus1 = 0.
+\text{entrada}\quad
+& \texttt{din} = \texttt{A} = 1010, \quad
+  \texttt{emask} = \texttt{0x30} = 0011\,0000 \\
+\text{transmissor}\quad
+& \texttt{code} = \texttt{0xD2} = 1101\,0010 \\
+\text{receptor}\quad
+& \texttt{rx} = \texttt{0xE2} = 1110\,0010 \\
+\text{síndrome}\quad
+& s_1 = 0\oplus0\oplus0\oplus1 = 1, \quad
+  s_2 = 1\oplus0\oplus1\oplus1 = 1 \\
+& s_3 = 0\oplus0\oplus1\oplus1 = 0, \quad
+  s = 011 = 3 \\
+\text{paridade}\quad
+& P = 0\oplus1\oplus0\oplus0\oplus0\oplus1\oplus1\oplus1 = 0 \\
+\text{decisão}\quad
+& s \neq 0,\ P = 0 \;\Rightarrow\; \text{não corrige} \\
+\text{saída}\quad
+& \texttt{dout} = \texttt{C} = 1100, \quad \texttt{syn} = 011 \\
+& \texttt{err\_single} = 0, \quad \texttt{err\_double} = 1
 \end{align*}
 
-Agora $s = 011 = 3$, que aponta para a posição 3, onde não houve erro. A
-paridade global é
-\begin{equation*}
-P = 0\oplus1\oplus0\oplus0\oplus0\oplus1\oplus1\oplus1 = 0,
-\end{equation*}
-número par de erros. Pela Tabela~\ref{tab:decisao} o caso é erro duplo. O
-circuito não corrige, levanta \texttt{err\_double}=1 e mantém
-\texttt{err\_single}=0. Sem correção, o dado na saída seria $1100$, ou
-\texttt{0xC}, com $d_2$ e $d_3$ trocados. A simulação devolve
-\texttt{rx}=\texttt{0xE2}, \texttt{syn}=\texttt{011},
-\texttt{err\_single}=0 e \texttt{err\_double}=1.
-
-% =====================================================================
-\section{Conferência}
-% =====================================================================
-
-A Tabela~\ref{tab:conferencia} compara as contas com a simulação.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Conta à mão e resultado da simulação.}
-\label{tab:conferencia}
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
-caso & \texttt{emask} & \texttt{rx} & $s$ & $P$ & \texttt{single} & \texttt{double} & \texttt{dout} \\
-\midrule
-sem erro & \texttt{00} & \texttt{D2} & 000 & 0 & 0 & 0 & \texttt{A} \\
-posição 5 & \texttt{10} & \texttt{C2} & 101 & 1 & 1 & 0 & \texttt{A} \\
-posições 5 e 6 & \texttt{30} & \texttt{E2} & 011 & 0 & 0 & 1 & \texttt{C} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Na linha do erro duplo o padrão marca \texttt{dout} como don't care, então
-o \texttt{C} não é comparado pelo simulador. É o valor que o decodificador
-entrega sem correção.
-
-O padrão foi gerado em \texttt{build} com \texttt{genpat
-../genpat/gen\_hamming\_pat} e simulado nas quatro configurações da Tabela 7
-do relatório, todas com retorno 0 nos 1191 padrões.
+Os valores de saída são os do \texttt{hamming\_all.pat}, com retorno 0 nas
+quatro simulações.
 
 \end{document}
