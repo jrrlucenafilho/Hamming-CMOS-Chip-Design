@@ -224,39 +224,81 @@ bandeira \texttt{err\_double} e mantém o dado sem correção.
 
 \subsection{Exemplo numérico}
 
-Tomamos \texttt{din} = \texttt{A}, ou seja, $d_1=0$, $d_2=1$, $d_3=0$ e
-$d_4=1$. As paridades valem $p_1=0$, $p_2=1$, $p_3=0$ e $p_0=1$. Na ordem das
-posições a palavra é $0\,1\,0\,0\,1\,0\,1\,1$. O sinal \texttt{code} mostra a
-mesma palavra como \texttt{0xD2}, porque o vetor guarda $p_1$ no bit menos
-significativo e $p_0$ no mais significativo.
+Tomamos \texttt{din} = \texttt{A}, isto é, $1010 = d_4d_3d_2d_1$, então
+$d_1=0$, $d_2=1$, $d_3=0$ e $d_4=1$. As quatro paridades saem das equações
+anteriores com esses valores.
+\begin{align*}
+p_1 &= d_1 \oplus d_2 \oplus d_4 = 0\oplus1\oplus1 = 0, \\
+p_2 &= d_1 \oplus d_3 \oplus d_4 = 0\oplus0\oplus1 = 1, \\
+p_3 &= d_2 \oplus d_3 \oplus d_4 = 1\oplus0\oplus1 = 0, \\
+p_0 &= d_1 \oplus d_2 \oplus d_3 \oplus d_4 \oplus p_1 \oplus p_2 \oplus p_3
+     = 0\oplus1\oplus0\oplus1\oplus0\oplus1\oplus0 = 1 .
+\end{align*}
+
+Montando as oito posições na ordem em que entram no vetor,
+\begin{equation*}
+\texttt{code} = p_1p_2d_1p_3d_2d_3d_4p_0 = 0\,1\,0\,0\,1\,0\,1\,1 ,
+\end{equation*}
+que corresponde a \texttt{0xD2}. O hexadecimal aparece invertido em relação a
+essa sequência porque o vetor guarda $p_1$ no bit menos significativo e $p_0$
+no mais significativo, então a leitura do bit 7 para o bit 0 é $1101\,0010$.
 
 \paragraph{Erro simples}
-A máscara \texttt{0x10} inverte a posição 5, que carrega $d_2$, e \texttt{rx}
-passa de \texttt{0xD2} para \texttt{0xC2}, isto é,
-$0\,1\,0\,0\,0\,0\,1\,1$ nas posições. A síndrome sai
+A máscara \texttt{0x10} = $0001\,0000$ tem \texttt{1} apenas no bit 4, a
+posição 5, de modo que só esse bit chega invertido. Escrevendo $c_i$ para a
+posição $i$ do \texttt{code},
+\begin{equation*}
+r_5 = c_5 \oplus m_5 = 1\oplus1 = 0, \qquad r_i = c_i \ \text{para} \ i \neq 5 .
+\end{equation*}
+O vetor recebido é $0\,1\,0\,0\,0\,0\,1\,1$, que é \texttt{0xC2} =
+$1100\,0010$. A síndrome sai
 \begin{align*}
-s_1 &= 0\oplus0\oplus0\oplus1 = 1, \\
-s_2 &= 1\oplus0\oplus0\oplus1 = 0, \\
-s_3 &= 0\oplus0\oplus0\oplus1 = 1.
+s_1 &= r_1 \oplus r_3 \oplus r_5 \oplus r_7 = 0\oplus0\oplus0\oplus1 = 1, \\
+s_2 &= r_2 \oplus r_3 \oplus r_6 \oplus r_7 = 1\oplus0\oplus0\oplus1 = 0, \\
+s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7 = 0\oplus0\oplus0\oplus1 = 1 .
 \end{align*}
-Logo $s=101=5$, e a paridade global é ímpar ($P=1$). O circuito inverte a
-posição 5 de volta e entrega \texttt{dout} = \texttt{A}, \texttt{syn} =
-\texttt{101}, \texttt{err\_single} = 1 e \texttt{err\_double} = 0.
+Logo $s = s_3s_2s_1 = 101 = 5$, exatamente a posição alterada. A paridade
+global é
+\begin{equation*}
+P = \bigoplus_{i=1}^{8} r_i
+  = 0\oplus1\oplus0\oplus0\oplus0\oplus0\oplus1\oplus1 = 1 .
+\end{equation*}
+Com $P=1$ a correção está habilitada, e o circuito inverte a posição 5 de
+volta, $0\oplus1 = 1$. As posições de dado 3, 5, 6 e 7 entregam $0, 1, 0, 1$,
+logo \texttt{dout} = $d_4d_3d_2d_1 = 1010 = \texttt{A}$. As sinalizações
+valem
+\begin{align*}
+\texttt{err\_single} &= P = 1, \\
+\texttt{err\_double} &= (s_1 \vee s_2 \vee s_3) \wedge \neg P
+                      = (1\vee0\vee1)\wedge\neg1 = 1\wedge0 = 0,
+\end{align*}
+e o \texttt{syn} repete a síndrome, \texttt{101}.
 
 \paragraph{Erro duplo}
-A máscara \texttt{0x30} inverte as posições 5 e 6, que carregam $d_2$ e $d_3$,
-e \texttt{rx} passa de \texttt{0xD2} para \texttt{0xE2}, isto é,
-$0\,1\,0\,0\,0\,1\,1\,1$ nas posições. A síndrome resultante é
+A máscara \texttt{0x30} = $0011\,0000$ tem \texttt{1} nos bits 4 e 5, as
+posições 5 e 6, que carregam $d_2$ e $d_3$. As duas chegam invertidas,
+$r_5 = c_5 \oplus 1 = 1\oplus1 = 0$ e $r_6 = c_6 \oplus 1 = 0\oplus1 = 1$, e
+o vetor recebido é $0\,1\,0\,0\,0\,1\,1\,1$, que é \texttt{0xE2} =
+$1110\,0010$. A síndrome é
 \begin{align*}
 s_1 &= 0\oplus0\oplus0\oplus1 = 1, \\
 s_2 &= 1\oplus0\oplus1\oplus1 = 1, \\
-s_3 &= 0\oplus0\oplus1\oplus1 = 0.
+s_3 &= 0\oplus0\oplus1\oplus1 = 0 .
 \end{align*}
-Agora $s=011=3$, que aponta para a posição 3, onde não houve erro, e a
-paridade global é par ($P=0$). O circuito não corrige, levanta
-\texttt{err\_double} = 1, mantém \texttt{err\_single} = 0 e entrega
-\texttt{dout} = \texttt{C}, com $d_2$ e $d_3$ trocados.
-
+Agora $s = s_3s_2s_1 = 011 = 3$, que é o XOR das duas posições atingidas,
+$101 \oplus 110 = 011$, e não uma delas. A paridade global é
+\begin{equation*}
+P = 0\oplus1\oplus0\oplus0\oplus0\oplus1\oplus1\oplus1 = 0 .
+\end{equation*}
+Com $P=0$ a correção fica desabilitada, então nada é invertido e o dado sai
+do vetor recebido. As posições de dado 3, 5, 6 e 7 guardam $0, 0, 1, 1$,
+logo \texttt{dout} = $d_4d_3d_2d_1 = 1100 = \texttt{C}$, com $d_2$ e $d_3$
+trocados. As sinalizações valem
+\begin{align*}
+\texttt{err\_single} &= P = 0, \\
+\texttt{err\_double} &= (s_1 \vee s_2 \vee s_3) \wedge \neg P
+                      = (1\vee1\vee0)\wedge\neg0 = 1\wedge1 = 1 .
+\end{align*}
 \subsection{Limitação inerente}
 \label{sec:limitacao}
 
