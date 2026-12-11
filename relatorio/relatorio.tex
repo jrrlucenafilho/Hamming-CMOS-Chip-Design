@@ -157,48 +157,99 @@ Frequência máxima de operação & \SI{300}{\mega\hertz} & \ref{sec:timing} \\
 \subsection{Hamming (7,4)}
 
 A palavra transmitida usa as posições 1 a 7, sendo as posições 1, 2 e 4 bits
-de paridade e as demais bits de dado.
+de paridade e as demais bits de dado. A escolha segue o índice binário da
+posição: as paridades ocupam as posições que têm um único \texttt{1}, isto é,
+001, 010 e 100.
 
 \begin{center}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 posição & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+índice  & 001 & 010 & 011 & 100 & 101 & 110 & 111 \\
 bit & $p_1$ & $p_2$ & $d_1$ & $p_3$ & $d_2$ & $d_3$ & $d_4$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent
-com
+Cada paridade cobre as posições cujo índice tem \texttt{1} no bit que ela
+representa, e exige paridade par nesse grupo:
+\begin{center}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+paridade & posições cobertas & equação de paridade \\
+\midrule
+$p_1$ & 1, 3, 5, 7 & $p_1 \oplus d_1 \oplus d_2 \oplus d_4 = 0$ \\
+$p_2$ & 2, 3, 6, 7 & $p_2 \oplus d_1 \oplus d_3 \oplus d_4 = 0$ \\
+$p_3$ & 4, 5, 6, 7 & $p_3 \oplus d_2 \oplus d_3 \oplus d_4 = 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Como a XOR é a própria inversa, isolar a paridade só a passa para o outro
+lado:
 \begin{align}
 p_1 &= d_1 \oplus d_2 \oplus d_4, &
 p_2 &= d_1 \oplus d_3 \oplus d_4, &
 p_3 &= d_2 \oplus d_3 \oplus d_4.
 \end{align}
 
-No receptor, a síndrome é
+No receptor, a mesma regra define a síndrome, que é a paridade de cada grupo
+na palavra recebida:
 \begin{align}
 s_1 &= r_1 \oplus r_3 \oplus r_5 \oplus r_7, \nonumber\\
 s_2 &= r_2 \oplus r_3 \oplus r_6 \oplus r_7, \\
-s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7, \nonumber
+s_3 &= r_4 \oplus r_5 \oplus r_6 \oplus r_7. \nonumber
 \end{align}
-e o valor binário $s = s_3s_2s_1$ é exatamente a posição do bit errado quando
-há um único erro.
+
+Se apenas a posição $j$ chega errada, a XOR dos $c_i$ de cada grupo é zero,
+pois a palavra transmitida satisfazia as três equações; sobra só a
+contribuição do erro. Assim $s_k$ vale \texttt{1} quando $j$ está no grupo
+$k$, isto é, quando o bit $k$ do índice de $j$ é \texttt{1}. Logo
+$s = s_3s_2s_1$ é o próprio índice de $j$, e a posição do erro fica
+identificada.
 
 \subsection{O bit de paridade global e a detecção de dois erros}
 
-Acrescenta-se a oitava posição com
+Acrescenta-se a oitava posição, $p_0$, com a paridade das outras sete:
 \begin{equation}
-p_0 = d_1 \oplus d_2 \oplus d_3 \oplus d_4 \oplus p_1 \oplus p_2 \oplus p_3,
+p_0 = p_1 \oplus p_2 \oplus d_1 \oplus p_3 \oplus d_2 \oplus d_3 \oplus d_4,
 \end{equation}
-de modo que toda palavra de 8 bits tenha número par de \texttt{1}s. No
-receptor calcula-se
+que é a mesma equação escrita na ordem dos dados:
+\begin{equation}
+p_0 = d_1 \oplus d_2 \oplus d_3 \oplus d_4 \oplus p_1 \oplus p_2 \oplus p_3.
+\end{equation}
+Com isso a palavra de 8 bits tem número par de \texttt{1}s,
+\begin{equation}
+p_0 \oplus p_1 \oplus p_2 \oplus d_1 \oplus p_3 \oplus d_2 \oplus d_3 \oplus d_4 = 0.
+\end{equation}
+
+Substituindo as três paridades,
+\begin{equation}
+p_1 \oplus p_2 \oplus p_3
+ = (d_1 \oplus d_2 \oplus d_4) \oplus (d_1 \oplus d_3 \oplus d_4)
+   \oplus (d_2 \oplus d_3 \oplus d_4)
+ = d_4,
+\end{equation}
+porque $d_1$, $d_2$ e $d_3$ aparecem duas vezes e se anulam, enquanto $d_4$
+aparece três vezes e sobra. Logo
+\begin{equation}
+p_0 = d_1 \oplus d_2 \oplus d_3 \oplus d_4 \oplus d_4
+    = d_1 \oplus d_2 \oplus d_3.
+\end{equation}
+O VHDL mantém a forma de sete termos, que é a definição; a igualdade acima é
+a versão simplificada.
+
+No receptor calcula-se
 \begin{equation}
 P = \bigoplus_{i=1}^{8} r_i .
 \end{equation}
 
-A decisão combina a síndrome com $P$, conforme a
-Tabela~\ref{tab:secded}.
+Sem erro, $P=0$ e $s=000$. Com um erro na posição $j \le 7$, $P=1$ e $s=j$;
+um erro apenas no $p_0$ também dá $P=1$, mas $s=000$, porque $p_0$ não entra
+em grupo nenhum. Com dois erros, $P=0$, pois duas inversões mantêm a
+paridade, e a síndrome é a XOR dos índices atingidos (o $p_0$, fora dos
+grupos, não contribui), portanto não nula. A Tabela~\ref{tab:secded} resume
+os quatro casos.
 
 \begin{table}[H]
 \centering
@@ -217,10 +268,19 @@ $\neq 000$ & 0 & erro duplo & \textbf{não} corrige, sinaliza \\
 \end{table}
 
 \noindent
-A correção é habilitada apenas quando $P=1$ (número ímpar de erros). Em erro
-duplo a síndrome aponta para uma posição arbitrária. Aplicar a correção nesse
-caso produziria um terceiro erro, portanto o circuito apenas levanta a
-bandeira \texttt{err\_double} e mantém o dado sem correção.
+Chamando \texttt{any} a $s_1 \vee s_2 \vee s_3$, as bandeiras saem da
+tabela:
+\begin{align}
+\texttt{any} &= s_1 \vee s_2 \vee s_3, \nonumber\\
+\texttt{err\_single} &= P, \\
+\texttt{err\_double} &= \texttt{any} \wedge \neg P. \nonumber
+\end{align}
+Com um erro, $P=1$ e a correção é habilitada. Com dois, $P=0$ e
+\texttt{err\_double} indica a detecção; a correção fica desabilitada.
+
+Em erro duplo a síndrome aponta para uma posição arbitrária. Aplicar a
+correção nesse caso produziria um terceiro erro, portanto o circuito apenas
+levanta a bandeira \texttt{err\_double} e mantém o dado sem correção.
 
 \subsection{Exemplo numérico}
 
@@ -304,8 +364,9 @@ trocados. As sinalizações valem
 
 Um código SECDED não corrige dois erros e não distingue, de forma inequívoca,
 três erros de um erro simples. Três bits errados produzem sempre $P=1$, então
-o circuito declara \texttt{err\_single}. Se a síndrome for nula, ele trata o
-caso como erro no $p_0$ e não corrige nada, mas o dado sai errado. Se não for
+o circuito declara \texttt{err\_single}. Se a síndrome for nula (por exemplo,
+$001\oplus010\oplus011 = 000$), ele trata o caso como erro no $p_0$ e não
+corrige nada, mas o dado sai errado. Se não for
 nula, ele inverte a posição indicada, o que acrescenta um quarto erro, e a
 palavra se afasta da transmitida. Os dois comportamentos aparecem na
 Seção~\ref{sec:simulacao}.

@@ -239,7 +239,7 @@ graal -l hamming_top_r        # layout in the symbolic editor
 
 ## Report
 
-[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 16 pages, in Portuguese,
+[`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) — 17 pages, in Portuguese,
 with the design decisions, the measurements and the flow listings.
 
 [`proof/proof.pdf`](proof/proof.pdf) — one page that redoes the single and
