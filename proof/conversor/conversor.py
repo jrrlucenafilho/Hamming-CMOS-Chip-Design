@@ -3,7 +3,8 @@
 
 Interface minima com dois campos: o que se digita em um aparece no outro.
 O hexadecimal aceita 0x, espacos e sublinhados. O binario sai agrupado de
-quatro em quatro bits, para casar com os nibbles do hexadecimal.
+quatro em quatro bits, para casar com os nibbles do hexadecimal. Uma opcao
+mostra o binario na ordem inversa (bit 0 primeiro) sem mudar o valor.
 
 Uso:
     python3 conversor.py             abre a janela
@@ -23,6 +24,7 @@ try:
     from PySide6.QtGui import QFont
     from PySide6.QtWidgets import (
         QApplication,
+        QCheckBox,
         QGridLayout,
         QLabel,
         QLineEdit,
@@ -41,6 +43,16 @@ def agrupar(bits, tamanho, separador):
     """Corta uma string em blocos: '11010010' -> '1101 0010'."""
     return separador.join(bits[i:i + tamanho]
                           for i in range(0, len(bits), tamanho))
+
+
+def inverter_ordem(texto):
+    """Inverte a ordem dos bits, mantendo o agrupamento de quatro.
+
+    '1101 0010' vira '0100 1011'. Espacos e sublinhados sao ignorados.
+    A largura e' preservada, inclusive os zeros a esquerda.
+    """
+    bits = texto.replace(" ", "").replace("_", "")
+    return agrupar(bits[::-1], 4, " ")
 
 
 def hex_para_bin(texto):
@@ -89,6 +101,7 @@ class Conversor(QWidget):
         super().__init__()
         self.setWindowTitle("Conversor hexadecimal / binário")
         self._sincronizando = False
+        self._ordem_inversa = False
 
         fonte = QFont("Monospace")
         fonte.setStyleHint(QFont.StyleHint.TypeWriter)
@@ -102,6 +115,11 @@ class Conversor(QWidget):
             campo.setPlaceholderText(dica)
             campo.setClearButtonEnabled(True)
 
+        self.botao_ordem = QCheckBox("Inverter ordem dos bits (0→7)")
+        self.botao_ordem.setToolTip(
+            "Mostra o binário do bit menos significativo para o mais "
+            "significativo. A conversão para hexadecimal não muda.")
+
         self.estado = QLabel("Digite em qualquer um dos campos.")
         self.estado.setWordWrap(True)
 
@@ -110,10 +128,12 @@ class Conversor(QWidget):
         grade.addWidget(self.campo_hex, 0, 1)
         grade.addWidget(QLabel("Binário"), 1, 0)
         grade.addWidget(self.campo_bin, 1, 1)
+        grade.addWidget(self.botao_ordem, 2, 0, 1, 2)
         grade.setColumnStretch(1, 1)
 
         dica = QLabel("O hexadecimal aceita 0x, espaços e sublinhados. "
-                      "O binário sai em grupos de quatro bits.")
+                      "O binário sai em grupos de quatro bits. "
+                      "A opção de ordem inversa mostra os bits de 0 a 7.")
         dica.setWordWrap(True)
         dica.setEnabled(False)
 
@@ -127,22 +147,47 @@ class Conversor(QWidget):
 
         self.campo_hex.textEdited.connect(self._do_hex)
         self.campo_bin.textEdited.connect(self._do_bin)
+        self.botao_ordem.toggled.connect(self._alternar_ordem)
 
-        self.resize(520, 190)
+        self.resize(560, 235)
 
     # -- os dois sentidos --------------------------------------------
 
     def _do_hex(self, texto):
         if self._sincronizando:
             return
-        self._aplicar(texto, self.campo_hex, hex_para_bin, self.campo_bin)
+        self._aplicar(texto, self.campo_hex, hex_para_bin, self.campo_bin,
+                      inverter_saida=self._ordem_inversa)
 
     def _do_bin(self, texto):
         if self._sincronizando:
             return
+        if self._ordem_inversa:
+            texto = inverter_ordem(texto)
         self._aplicar(texto, self.campo_bin, bin_para_hex, self.campo_hex)
 
-    def _aplicar(self, texto, origem, conversao, destino):
+    def _alternar_ordem(self, ativo):
+        """Troca a ordem exibida sem mudar o valor convertido."""
+        self._ordem_inversa = ativo
+        texto_hex = self.campo_hex.text().strip()
+        texto_bin = self.campo_bin.text().strip()
+        if texto_hex:
+            try:
+                normal = hex_para_bin(texto_hex)
+            except ValueError:
+                normal = None
+            if normal is not None:
+                self._sincronizando = True
+                self.campo_bin.setText(
+                    inverter_ordem(normal) if ativo else normal)
+                self._sincronizando = False
+                return
+        if texto_bin:
+            self._sincronizando = True
+            self.campo_bin.setText(inverter_ordem(texto_bin))
+            self._sincronizando = False
+
+    def _aplicar(self, texto, origem, conversao, destino, inverter_saida=False):
         """Converte para o outro campo, evitando o laco de sinais."""
         # os dois campos voltam ao normal antes de qualquer marcacao
         self.campo_hex.setStyleSheet("")
@@ -164,10 +209,12 @@ class Conversor(QWidget):
             self.estado.setText(str(erro))
             self.estado.setStyleSheet("color: #d9534f; font-weight: bold;")
             return
+        if inverter_saida:
+            resultado = inverter_ordem(resultado)
         self._sincronizando = True
         destino.setText(resultado)
         self._sincronizando = False
-        self.estado.setText("Conversão conferida.")
+        # self.estado.setText("Conversão conferida.")
         self.estado.setStyleSheet("")
 
 
@@ -203,6 +250,9 @@ def _casos():
         (bin_para_hex, "0000", "0"),
         (bin_para_hex, "1 1111 1111", "1FF"),
         (bin_para_hex, "1110_0010", "E2"),
+        (inverter_ordem, "1101 0010", "0100 1011"),
+        (inverter_ordem, "1010", "0101"),
+        (inverter_ordem, "0001 0000", "0000 1000"),
     ]
 
 
@@ -246,6 +296,16 @@ def selftest():
         if bin_para_hex(hex_para_bin(texto)) != texto:
             falhas += 1
             print("  ERRO %s nao voltou igual" % texto)
+
+    print("ordem inversa nos 256 bytes")
+    for valor in range(256):
+        normal = hex_para_bin("%02X" % valor)
+        if inverter_ordem(inverter_ordem(normal)) != normal:
+            falhas += 1
+            print("  ERRO %02X nao voltou igual" % valor)
+        if bin_para_hex(inverter_ordem(inverter_ordem(normal))) != "%02X" % valor:
+            falhas += 1
+            print("  ERRO %02X nao converteu de volta" % valor)
 
     if falhas:
         print("\n%d caso(s) com problema." % falhas)

@@ -246,8 +246,9 @@ with the design decisions, the measurements and the flow listings.
 double error examples with the formulas from the report, next to the values
 the simulation returns. `proof/build` holds the patterns for those two cases.
 
-`proof/conversor/conversor.py` is a small two field converter between
-hexadecimal and binary, made to follow the bit strings of the report. It needs
+`proof/conversor/conversor.py` is a small converter between hexadecimal and
+binary, made to follow the bit strings of the report. A checkbox flips the
+binary display to the opposite bit order without changing the value. It needs
 PySide6.
 
 ```bash
