@@ -52,6 +52,14 @@ int main(void)
   AFFECT("30", "err_double", "0b0");
   AFFECT("30", "syn",        "0b101");
 
+  // mantem o vetor estavel ate 100 ns para a janela do xpat
+  AFFECT("100", "code",       "0xD2");
+  AFFECT("100", "rx",         "0xC2");
+  AFFECT("100", "dout",       "0xA");
+  AFFECT("100", "err_single", "0b1");
+  AFFECT("100", "err_double", "0b0");
+  AFFECT("100", "syn",        "0b101");
+
   SAV_GENPAT();
   return 0;
 }
